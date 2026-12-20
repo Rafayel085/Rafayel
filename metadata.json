@@ -1,0 +1,6 @@
+{
+  "name": "Rafayel Atayan",
+  "description": "Rafayel Atayan — Armenian painter, muralist, and street artist. Monumental murals in Kajaran, pencil & stippling portraits, pricing estimator, and clean interactive Kajaran mural map.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

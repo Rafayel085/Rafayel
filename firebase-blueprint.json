@@ -1,0 +1,129 @@
+{
+  "entities": {
+    "Artwork": {
+      "title": "Artwork",
+      "description": "Custom mural or drawing managed from the private admin panel.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "category": { "type": "string", "enum": ["mural", "drawing"] },
+        "year": { "type": "string", "pattern": "^(20[2-3][0-9])$" },
+        "location": { "type": "string", "maxLength": 120 },
+        "specs": { "type": "string", "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 1200 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "year", "description", "createdAt", "updatedAt"]
+    },
+    "TrackedOrder": {
+      "title": "TrackedOrder",
+      "description": "Non-PII order status record looked up by exact tracking code.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 4, "maxLength": 24, "pattern": "^[A-Z0-9\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "type": { "type": "string", "enum": ["mural", "portrait", "shop"] },
+        "status": { "type": "string", "enum": ["received", "sketch", "painting", "ready"] },
+        "eta": { "type": "string", "maxLength": 60 },
+        "note": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "title", "type", "status", "createdAt", "updatedAt"]
+    },
+    "BookingSlot": {
+      "title": "BookingSlot",
+      "description": "Public commission availability slot by month/period.",
+      "type": "object",
+      "properties": {
+        "monthKey": { "type": "string", "pattern": "^20[2-3][0-9]-(0[1-9]|1[0-2])$" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "status": { "type": "string", "enum": ["available", "limited", "booked"] },
+        "note": { "type": "string", "maxLength": 200 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["monthKey", "label", "status", "updatedAt"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Client or partner testimonial requiring admin approval before public display.",
+      "type": "object",
+      "properties": {
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "role": { "type": "string", "maxLength": 100 },
+        "rating": { "type": "number" },
+        "text": { "type": "string", "minLength": 10, "maxLength": 800 },
+        "projectType": { "type": "string", "enum": ["mural", "portrait", "sponsor"] },
+        "approved": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorUid", "authorName", "rating", "text", "projectType", "approved", "createdAt"]
+    },
+    "ShopItem": {
+      "title": "ShopItem",
+      "description": "Available original drawing, canvas, or signed print.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "kind": { "type": "string", "enum": ["original", "print"] },
+        "priceAmd": { "type": "number" },
+        "size": { "type": "string", "maxLength": 60 },
+        "medium": { "type": "string", "maxLength": 100 },
+        "availability": { "type": "string", "enum": ["available", "reserved", "sold"] },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "description": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "kind", "priceAmd", "availability", "createdAt", "updatedAt"]
+    },
+    "PressItem": {
+      "title": "PressItem",
+      "description": "Exhibition, award, or media press mention.",
+      "type": "object",
+      "properties": {
+        "kind": { "type": "string", "enum": ["exhibition", "award", "press"] },
+        "year": { "type": "string", "pattern": "^(20[2-3][0-9])$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "venue": { "type": "string", "maxLength": 120 },
+        "summary": { "type": "string", "maxLength": 600 },
+        "linkUrl": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["kind", "year", "title", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": "Admin",
+      "description": "Admin role membership documents."
+    },
+    "/artworks/{artworkId}": {
+      "schema": { "$ref": "#/entities/Artwork" },
+      "description": "Public gallery works managed by admin."
+    },
+    "/orders/{orderCode}": {
+      "schema": { "$ref": "#/entities/TrackedOrder" },
+      "description": "Non-PII tracked order status records looked up by exact code."
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/BookingSlot" },
+      "description": "Public commission availability calendar."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Client testimonials moderated by admin."
+    },
+    "/shopItems/{itemId}": {
+      "schema": { "$ref": "#/entities/ShopItem" },
+      "description": "Originals and signed prints shop catalog."
+    },
+    "/pressItems/{pressId}": {
+      "schema": { "$ref": "#/entities/PressItem" },
+      "description": "Exhibitions, awards, and press features."
+    }
+  }
+}
