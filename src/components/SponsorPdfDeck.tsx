@@ -183,7 +183,7 @@ export const SponsorPdfDeck: React.FC<{ lang: Lang }> = ({ lang }) => {
     <section id="sponsor-pdf" className="scroll-mt-24 py-14 md:py-18 border-t border-[#6fa3e6]/15">
       <div className="rounded-2xl border border-[#d9a13b]/35 bg-gradient-to-r from-[#0d172a]/95 via-[#112242]/90 to-[#0d172a]/95 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
         <div className="max-w-2xl space-y-2">
-          <h2 className="font-[var(--font-display)] text-2xl sm:text-3xl font-semibold tracking-tight text-[#f4f2ed]">
+          <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#f4f2ed]">
             {t.heading}
           </h2>
           <p className="text-sm sm:text-[15px] text-[#a6b0c3] leading-relaxed">{t.sub}</p>

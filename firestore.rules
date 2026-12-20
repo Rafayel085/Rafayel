@@ -83,15 +83,24 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidOptionalPhoto(data, key) {
+      return !(key in data) || (
+        data[key] is string &&
+        data[key].size() <= 220000 &&
+        (data[key] == '' || data[key].matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$'))
+      );
+    }
+
     function isValidReview(data) {
       return data.keys().hasAll(['authorUid', 'authorName', 'rating', 'text', 'projectType', 'approved', 'createdAt'])
-        && data.keys().hasOnly(['authorUid', 'authorName', 'role', 'rating', 'text', 'projectType', 'approved', 'createdAt'])
+        && data.keys().hasOnly(['authorUid', 'authorName', 'role', 'rating', 'text', 'projectType', 'photoDataUrl', 'approved', 'createdAt'])
         && data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128
         && data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 80
         && isOptionalString(data, 'role', 100)
         && data.rating is number && data.rating >= 1 && data.rating <= 5
         && data.text is string && data.text.size() >= 10 && data.text.size() <= 800
         && data.projectType in ['mural', 'portrait', 'sponsor']
+        && isValidOptionalPhoto(data, 'photoDataUrl')
         && data.approved is bool
         && data.createdAt is timestamp;
     }
@@ -120,6 +129,26 @@ service cloud.firestore {
         && isOptionalString(data, 'venue', 120)
         && isOptionalString(data, 'summary', 600)
         && isValidHttpsOrEmpty(data, 'linkUrl', 400)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSiteSettings(data) {
+      return data.keys().hasOnly(['queueTone', 'queueHy', 'queueEn', 'queueRu', 'promoCode', 'promoPercent', 'updatedAt'])
+        && data.queueTone in ['open', 'limited', 'full']
+        && isOptionalString(data, 'queueHy', 120)
+        && isOptionalString(data, 'queueEn', 120)
+        && isOptionalString(data, 'queueRu', 120)
+        && isOptionalString(data, 'promoCode', 24)
+        && (!('promoPercent' in data) || (data.promoPercent is number && data.promoPercent >= 0 && data.promoPercent <= 40))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSubscriber(data) {
+      return data.keys().hasAll(['channel', 'contact', 'lang', 'createdAt'])
+        && data.keys().hasOnly(['channel', 'contact', 'lang', 'createdAt'])
+        && data.channel in ['email', 'telegram']
+        && data.contact is string && data.contact.size() >= 3 && data.contact.size() <= 140
+        && data.lang in ['hy', 'en', 'ru']
         && data.createdAt is timestamp;
     }
 
@@ -189,7 +218,7 @@ service cloud.firestore {
       allow update: if isValidId(reviewId) && isAdmin() && isValidReview(incoming())
         && incoming().authorUid == existing().authorUid
         && incoming().createdAt == existing().createdAt
-        && incoming().diff(existing()).affectedKeys().hasOnly(['authorName', 'role', 'rating', 'text', 'projectType', 'approved']);
+        && incoming().diff(existing()).affectedKeys().hasOnly(['authorName', 'role', 'rating', 'text', 'projectType', 'photoDataUrl', 'approved']);
       allow delete: if isValidId(reviewId) && isAdmin();
     }
 
@@ -217,6 +246,23 @@ service cloud.firestore {
         && incoming().createdAt == existing().createdAt
         && incoming().diff(existing()).affectedKeys().hasOnly(['kind', 'year', 'title', 'venue', 'summary', 'linkUrl']);
       allow delete: if isValidId(pressId) && isAdmin();
+    }
+
+    // Public site settings (live queue badge & active promo code), writable only by admin
+    match /siteSettings/{settingId} {
+      allow get: if isValidId(settingId);
+      allow list: if false;
+      allow create, update: if isValidId(settingId) && isAdmin() && isValidSiteSettings(incoming())
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(settingId) && isAdmin();
+    }
+
+    // New artwork / booking slot alert subscriptions (public create only; private read for admin)
+    match /subscribers/{subId} {
+      allow create: if isValidId(subId) && isValidSubscriber(incoming())
+        && incoming().createdAt == request.time;
+      allow get, list, delete: if isValidId(subId) && isAdmin();
+      allow update: if false;
     }
   }
 }

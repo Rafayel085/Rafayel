@@ -2,6 +2,7 @@
 
 @theme {
   --font-display: "Cinzel", "Noto Sans Armenian", Georgia, serif;
+  --font-decorative: "Cinzel Decorative", "Cinzel", "Noto Sans Armenian", Georgia, serif;
   --font-sans: "Plus Jakarta Sans", "Noto Sans Armenian", system-ui, -apple-system, sans-serif;
   --color-obsidian: #070b14;
   --color-lapis: #0e182b;
@@ -65,19 +66,19 @@ body.no-scroll {
   overflow: hidden;
 }
 
-/* Lapis Lazuli Blue & Antique Gold Gallery Backdrop (Night Mode) */
+/* Lapis Lazuli Blue & Antique Gold Luminous Gallery Backdrop (Night Mode) */
 .gallery-backdrop {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background-color: #070b14;
+  background-color: #060a14;
   background-image:
-    radial-gradient(ellipse 60% 46% at 14% 12%, rgba(217, 161, 59, 0.13) 0%, rgba(217, 161, 59, 0.03) 48%, transparent 76%),
-    radial-gradient(ellipse 68% 54% at 84% 10%, rgba(45, 98, 181, 0.24) 0%, rgba(28, 63, 122, 0.08) 52%, transparent 78%),
-    radial-gradient(ellipse 72% 48% at 22% 72%, rgba(30, 68, 134, 0.18) 0%, transparent 74%),
-    radial-gradient(ellipse 62% 52% at 82% 88%, rgba(196, 142, 46, 0.11) 0%, transparent 72%),
-    linear-gradient(180deg, #09101e 0%, #070b14 48%, #0a1222 100%);
+    radial-gradient(ellipse 68% 50% at 12% 10%, rgba(229, 176, 72, 0.17) 0%, rgba(217, 161, 59, 0.06) 44%, transparent 74%),
+    radial-gradient(ellipse 72% 58% at 88% 8%, rgba(56, 128, 232, 0.3) 0%, rgba(34, 82, 162, 0.1) 50%, transparent 78%),
+    radial-gradient(ellipse 70% 52% at 22% 72%, rgba(45, 108, 210, 0.24) 0%, transparent 74%),
+    radial-gradient(ellipse 66% 54% at 82% 86%, rgba(224, 164, 56, 0.14) 0%, transparent 72%),
+    linear-gradient(180deg, #091224 0%, #060a14 48%, #0a1428 100%);
   transition: background-color 0.28s ease;
 }
 
@@ -85,10 +86,10 @@ body.no-scroll {
 html[data-theme="light"] .gallery-backdrop {
   background-color: #f5f2eb;
   background-image:
-    radial-gradient(ellipse 62% 46% at 14% 12%, rgba(217, 161, 59, 0.18) 0%, transparent 72%),
-    radial-gradient(ellipse 64% 52% at 86% 8%, rgba(45, 98, 181, 0.13) 0%, transparent 74%),
-    radial-gradient(ellipse 68% 48% at 20% 78%, rgba(45, 98, 181, 0.08) 0%, transparent 72%),
-    linear-gradient(180deg, #faf8f2 0%, #f3efe6 52%, #eee9de 100%);
+    radial-gradient(ellipse 66% 48% at 12% 10%, rgba(220, 160, 48, 0.17) 0%, transparent 70%),
+    radial-gradient(ellipse 68% 54% at 88% 8%, rgba(45, 108, 210, 0.16) 0%, transparent 74%),
+    radial-gradient(ellipse 70% 50% at 20% 78%, rgba(45, 108, 210, 0.11) 0%, transparent 72%),
+    linear-gradient(180deg, #fbf9f4 0%, #f3efe6 52%, #ebe5d8 100%);
 }
 
 .gallery-grain {
@@ -126,16 +127,107 @@ html[data-theme="light"] .gallery-plinth-lines {
     linear-gradient(to bottom, rgba(181, 128, 30, 0.28) 1px, transparent 1px);
 }
 
-/* Editorial Gold-to-Cobalt Highlight */
+/* Explicit guaranteed display & decorative typography utilities */
+.font-display {
+  font-family: "Cinzel", "Noto Sans Armenian", Georgia, serif;
+}
+
+.font-decorative {
+  font-family: "Cinzel Decorative", "Cinzel", "Noto Sans Armenian", Georgia, serif;
+}
+
+/* Editorial Gold-to-Cobalt Luminous Highlight */
 .text-gold-blue {
-  background-image: linear-gradient(120deg, #f6e0a9 0%, #d9a13b 45%, #84b4f2 100%);
+  background-image: linear-gradient(120deg, #fff0c2 0%, #e5a93c 44%, #6cb6ff 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 html[data-theme="light"] .text-gold-blue {
-  background-image: linear-gradient(120deg, #9c6a10 0%, #b8821d 42%, #1d4e9e 100%);
+  background-image: linear-gradient(120deg, #8e5f0d 0%, #b8821d 42%, #1d4e9e 100%);
+}
+
+.brand-glow {
+  text-shadow:
+    0 0 18px rgba(229, 169, 60, 0.42),
+    0 0 34px rgba(56, 128, 232, 0.28);
+}
+
+html[data-theme="light"] .brand-glow {
+  text-shadow: 0 2px 12px rgba(29, 78, 158, 0.14);
+}
+
+.hero-glow {
+  text-shadow: 0 0 36px rgba(56, 128, 232, 0.22), 0 0 20px rgba(229, 169, 60, 0.16);
+}
+
+html[data-theme="light"] .hero-glow {
+  text-shadow: none;
+}
+
+/* Flowing gold-and-blue animated top line & ambient card sheen */
+@keyframes lineFlow {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+@keyframes scanSweep {
+  0% { transform: translateX(-125%) skewX(-18deg); opacity: 0; }
+  30% { opacity: 0.35; }
+  100% { transform: translateX(260%) skewX(-18deg); opacity: 0; }
+}
+
+.luminous-card {
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow:
+    0 24px 54px -26px rgba(0, 0, 0, 0.82),
+    0 0 28px -18px rgba(45, 108, 210, 0.28),
+    inset 0 1px 0 rgba(255, 238, 192, 0.18),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.22);
+}
+
+.luminous-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1.5px;
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+  background: linear-gradient(90deg, transparent 0%, rgba(236, 188, 86, 0.9) 26%, rgba(86, 162, 255, 0.9) 52%, rgba(236, 188, 86, 0.9) 76%, transparent 100%);
+  background-size: 220% 100%;
+  animation: lineFlow 7s linear infinite;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.luminous-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 38%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 236, 186, 0.055),
+    rgba(111, 163, 230, 0.05),
+    transparent
+  );
+  animation: scanSweep 11s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+
+html[data-theme="light"] .luminous-card {
+  box-shadow:
+    0 18px 40px -22px rgba(15, 28, 51, 0.16),
+    0 2px 8px -4px rgba(15, 28, 51, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 
 /* Cohesive Daylight Mode Surface & Ink Overrides */
@@ -172,30 +264,74 @@ html[data-theme="light"] .text-\[\#7fb0f0\] {
   color: #1e4d9b;
 }
 
-/* Keep explicit hero image overlay text readable inside the dark arch photo */
+html[data-theme="light"] .text-\[\#ffbe94\] {
+  color: #9e4512;
+}
+
+html[data-theme="light"] .text-\[\#b8d5ff\] {
+  color: #1a468c;
+}
+
+html[data-theme="light"] .text-emerald-200,
+html[data-theme="light"] .text-emerald-300 {
+  color: #065f46;
+}
+
+html[data-theme="light"] .text-rose-200,
+html[data-theme="light"] .text-rose-300 {
+  color: #9f1239;
+}
+
+html[data-theme="light"] .text-\[\#f5dfaa\],
+html[data-theme="light"] .text-\[\#f6e4b8\] {
+  color: #6b4708;
+}
+
+/* Keep explicit dark overlay / image badge / modal scrim text readable in Light Mode */
 html[data-theme="light"] .arch-keep-light .text-\[\#f4f2ed\],
-html[data-theme="light"] .arch-keep-light .text-\[\#e6e9ef\] {
+html[data-theme="light"] .arch-keep-light .text-\[\#f3f1ec\],
+html[data-theme="light"] .arch-keep-light .text-\[\#e6e9ef\],
+html[data-theme="light"] .arch-keep-light .text-\[\#d6dce8\],
+html[data-theme="light"] .arch-keep-light .text-\[\#d4d0c7\],
+html[data-theme="light"] .arch-keep-light.text-\[\#f4f2ed\],
+html[data-theme="light"] .arch-keep-light.text-\[\#f3f1ec\] {
   color: #f4f2ed;
 }
-html[data-theme="light"] .arch-keep-light .text-\[\#ecc474\] {
+html[data-theme="light"] .arch-keep-light .text-\[\#ecc474\],
+html[data-theme="light"] .arch-keep-light .text-\[\#e9bf6c\],
+html[data-theme="light"] .arch-keep-light .text-\[\#d9a13b\],
+html[data-theme="light"] .arch-keep-light.text-\[\#ecc474\] {
   color: #ecc474;
 }
-html[data-theme="light"] .arch-keep-light .text-\[\#a6b0c3\] {
+html[data-theme="light"] .arch-keep-light .text-\[\#a6b0c3\],
+html[data-theme="light"] .arch-keep-light .text-\[\#a6a29a\],
+html[data-theme="light"] .arch-keep-light .text-\[\#8f9cb5\],
+html[data-theme="light"] .arch-keep-light .text-\[\#858179\] {
   color: #c2cad8;
 }
 html[data-theme="light"] .arch-keep-light .text-\[\#7fb0f0\] {
   color: #89b7f5;
+}
+html[data-theme="light"] .arch-keep-light.bg-\[\#0b0b0d\]\/90,
+html[data-theme="light"] .arch-keep-light .bg-\[\#0b0b0d\]\/90 {
+  background-color: rgba(11, 11, 13, 0.9);
+}
+html[data-theme="light"] .arch-keep-light.bg-\[\#0b0b0d\]\/85,
+html[data-theme="light"] .arch-keep-light .bg-\[\#0b0b0d\]\/85 {
+  background-color: rgba(11, 11, 13, 0.85);
 }
 
 html[data-theme="light"] .bg-\[\#0d172a\],
 html[data-theme="light"] .bg-\[\#0d172a\]\/90,
 html[data-theme="light"] .bg-\[\#0d172a\]\/92,
 html[data-theme="light"] .bg-\[\#0d172a\]\/85,
+html[data-theme="light"] .bg-\[\#111115\],
+html[data-theme="light"] .bg-\[\#16161b\],
 html[data-theme="light"] .bg-\[\#121216\]\/90,
 html[data-theme="light"] .bg-\[\#121216\]\/85,
 html[data-theme="light"] .bg-\[\#131317\]\/90,
 html[data-theme="light"] .bg-\[\#091224\]\/98 {
-  background-color: rgba(255, 255, 255, 0.92);
+  background-color: rgba(255, 255, 255, 0.94);
   box-shadow: 0 10px 30px -18px rgba(15, 28, 51, 0.16);
 }
 
@@ -203,10 +339,12 @@ html[data-theme="light"] .bg-\[\#080f1e\],
 html[data-theme="light"] .bg-\[\#080f1e\]\/80,
 html[data-theme="light"] .bg-\[\#080f1e\]\/85,
 html[data-theme="light"] .bg-\[\#080f1e\]\/60,
+html[data-theme="light"] .bg-\[\#080f1e\]\/70,
 html[data-theme="light"] .bg-\[\#080f1d\],
 html[data-theme="light"] .bg-\[\#0b0b0d\],
 html[data-theme="light"] .bg-\[\#0b0b0d\]\/60,
 html[data-theme="light"] .bg-\[\#0b0b0d\]\/70,
+html[data-theme="light"] .bg-\[\#0e0e12\],
 html[data-theme="light"] .bg-\[\#141418\] {
   background-color: #f0ece2;
 }
@@ -373,3 +511,249 @@ html[data-theme="light"] ::-webkit-scrollbar-track {
 ::-webkit-scrollbar-thumb:hover {
   background: linear-gradient(180deg, rgba(236, 196, 116, 0.7), rgba(111, 163, 230, 0.75));
 }
+
+/* =========================================================================
+   Royal Gold × Lapis Sapphire Blue Translucent Glass Design System
+   Signature blended gradient matching the RAFAYEL ATAYAN gallery identity
+   ========================================================================= */
+
+/* 1. Primary Gold-to-Blue Blended Translucent Glass Buttons */
+:is(button, a, div, label).bg-\[\#d9a13b\],
+:is(button, a).hover\:bg-\[\#d9a13b\]:hover,
+:is(button, a).hover\:bg-\[\#ecc474\]:hover,
+:is(button, a).hover\:bg-\[\#e9bf6c\]:hover {
+  background: linear-gradient(
+    125deg,
+    rgba(235, 178, 66, 0.58) 0%,
+    rgba(196, 140, 44, 0.4) 36%,
+    rgba(45, 98, 181, 0.52) 76%,
+    rgba(30, 74, 152, 0.62) 100%
+  ) !important;
+  background-size: 165% 165% !important;
+  background-position: 10% 50% !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(236, 194, 102, 0.58) !important;
+  border-right-color: rgba(111, 163, 230, 0.58) !important;
+  border-bottom-color: rgba(111, 163, 230, 0.48) !important;
+  color: #fff8eb !important;
+  letter-spacing: 0.015em;
+  text-shadow: 0 1px 10px rgba(6, 12, 24, 0.48);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 246, 218, 0.48),
+    -4px 6px 20px -8px rgba(229, 170, 56, 0.45),
+    4px 8px 22px -8px rgba(45, 108, 210, 0.48),
+    0 4px 12px -4px rgba(0, 0, 0, 0.45) !important;
+  transition:
+    background-position 0.35s ease,
+    border-color 0.22s ease,
+    box-shadow 0.22s ease,
+    color 0.22s ease,
+    transform 0.14s ease !important;
+}
+
+:is(button, a).bg-\[\#d9a13b\]:hover,
+:is(button, a).hover\:bg-\[\#d9a13b\]:hover,
+:is(button, a).hover\:bg-\[\#ecc474\]:hover,
+:is(button, a).hover\:bg-\[\#e9bf6c\]:hover {
+  background-position: 90% 50% !important;
+  border-color: rgba(246, 212, 132, 0.8) !important;
+  border-right-color: rgba(138, 188, 248, 0.8) !important;
+  color: #ffffff !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 252, 238, 0.62),
+    -6px 8px 24px -6px rgba(235, 178, 66, 0.56),
+    6px 10px 26px -6px rgba(56, 128, 232, 0.6),
+    0 6px 16px -4px rgba(0, 0, 0, 0.45) !important;
+}
+
+:is(button, a).bg-\[\#d9a13b\]:active {
+  transform: translateY(0.5px) scale(0.985);
+}
+
+:is(button, a).bg-\[\#d9a13b\]:focus-visible {
+  outline: 2px solid rgba(244, 206, 120, 0.78);
+  outline-offset: 2px;
+}
+
+/* Harmonize solid blue filter pills with subtle gold edge */
+button.bg-\[\#2d62b5\] {
+  background: linear-gradient(
+    125deg,
+    rgba(45, 98, 181, 0.72) 0%,
+    rgba(56, 120, 214, 0.56) 62%,
+    rgba(217, 161, 59, 0.36) 100%
+  ) !important;
+  border: 1px solid rgba(111, 163, 230, 0.55) !important;
+  border-right-color: rgba(236, 194, 102, 0.48) !important;
+  color: #f8f6f0 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+/* 2. Precision Segmented Toggles (language, year, map/lighting pills) */
+button.bg-\[\#d9a13b\].py-1,
+button.bg-\[\#d9a13b\].py-1\.5 {
+  background: linear-gradient(
+    125deg,
+    rgba(232, 178, 66, 0.48) 0%,
+    rgba(45, 102, 192, 0.5) 100%
+  ) !important;
+  border: 1px solid rgba(236, 194, 102, 0.52) !important;
+  border-right-color: rgba(111, 163, 230, 0.56) !important;
+  color: #fff8eb !important;
+  letter-spacing: 0.02em;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 246, 220, 0.38),
+    0 2px 10px -4px rgba(45, 108, 210, 0.38) !important;
+}
+
+button.bg-\[\#d9a13b\].py-1:hover,
+button.bg-\[\#d9a13b\].py-1\.5:hover {
+  border-color: rgba(246, 212, 132, 0.78) !important;
+  border-right-color: rgba(138, 188, 248, 0.78) !important;
+  color: #ffffff !important;
+}
+
+/* 3. Blended Gold + Blue Translucent Selected Boxes */
+.bg-\[\#d9a13b\]\/10,
+.bg-\[\#d9a13b\]\/14,
+.bg-\[\#d9a13b\]\/15,
+.bg-\[\#d9a13b\]\/16,
+.bg-\[\#d9a13b\]\/18,
+.bg-\[\#d9a13b\]\/20 {
+  background: linear-gradient(
+    125deg,
+    rgba(232, 176, 68, 0.24) 0%,
+    rgba(45, 102, 192, 0.2) 100%
+  ) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: inset 0 1px 0 rgba(255, 240, 196, 0.2);
+}
+
+.hover\:bg-\[\#d9a13b\]\/25:hover,
+.hover\:bg-\[\#d9a13b\]\/10:hover {
+  background: linear-gradient(
+    125deg,
+    rgba(236, 184, 72, 0.34) 0%,
+    rgba(56, 118, 212, 0.28) 100%
+  ) !important;
+}
+
+/* 4. Architectural Brass Hairline Borders */
+.border-\[\#d9a13b\],
+.border-\[\#d9a13b\]\/55,
+.border-\[\#d9a13b\]\/50,
+.border-\[\#d9a13b\]\/45,
+.border-\[\#d9a13b\]\/40 {
+  border-color: rgba(236, 194, 102, 0.5) !important;
+  border-right-color: rgba(111, 163, 230, 0.45) !important;
+}
+
+.border-\[\#ecc474\]\/50,
+.border-\[\#ecc474\]\/45,
+.border-\[\#ecc474\]\/40 {
+  border-color: rgba(236, 196, 116, 0.44) !important;
+}
+
+/* 5. Daylight Museum-Alabaster Mode: Warm Gold × Royal Blue Translucent Glass */
+html[data-theme="light"] :is(button, a, div, label).bg-\[\#d9a13b\],
+html[data-theme="light"] :is(button, a).hover\:bg-\[\#d9a13b\]:hover,
+html[data-theme="light"] :is(button, a).hover\:bg-\[\#ecc474\]:hover,
+html[data-theme="light"] :is(button, a).hover\:bg-\[\#e9bf6c\]:hover {
+  background: linear-gradient(
+    125deg,
+    rgba(232, 174, 58, 0.44) 0%,
+    rgba(196, 144, 54, 0.3) 40%,
+    rgba(45, 98, 181, 0.34) 100%
+  ) !important;
+  background-size: 165% 165% !important;
+  background-position: 10% 50% !important;
+  border-color: rgba(182, 122, 20, 0.52) !important;
+  border-right-color: rgba(30, 77, 155, 0.46) !important;
+  border-bottom-color: rgba(30, 77, 155, 0.38) !important;
+  color: #13233e !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 254, 248, 0.8),
+    -4px 6px 18px -10px rgba(182, 122, 20, 0.32),
+    4px 6px 18px -10px rgba(30, 77, 155, 0.28) !important;
+}
+
+html[data-theme="light"] :is(button, a).bg-\[\#d9a13b\]:hover,
+html[data-theme="light"] :is(button, a).hover\:bg-\[\#d9a13b\]:hover,
+html[data-theme="light"] :is(button, a).hover\:bg-\[\#ecc474\]:hover,
+html[data-theme="light"] :is(button, a).hover\:bg-\[\#e9bf6c\]:hover {
+  background-position: 90% 50% !important;
+  border-color: rgba(162, 106, 14, 0.68) !important;
+  border-right-color: rgba(30, 77, 155, 0.64) !important;
+  color: #0b182d !important;
+}
+
+html[data-theme="light"] button.bg-\[\#d9a13b\].py-1,
+html[data-theme="light"] button.bg-\[\#d9a13b\].py-1\.5 {
+  background: linear-gradient(
+    125deg,
+    rgba(224, 168, 52, 0.36) 0%,
+    rgba(45, 98, 181, 0.28) 100%
+  ) !important;
+  border-color: rgba(182, 122, 20, 0.46) !important;
+  border-right-color: rgba(30, 77, 155, 0.42) !important;
+  color: #13233e !important;
+  box-shadow: inset 0 1px 0 rgba(255, 254, 248, 0.72) !important;
+}
+
+html[data-theme="light"] button.bg-\[\#2d62b5\] {
+  background: linear-gradient(
+    125deg,
+    rgba(30, 77, 155, 0.85) 0%,
+    rgba(45, 98, 181, 0.75) 62%,
+    rgba(196, 140, 40, 0.5) 100%
+  ) !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="light"] .bg-\[\#d9a13b\]\/10,
+html[data-theme="light"] .bg-\[\#d9a13b\]\/14,
+html[data-theme="light"] .bg-\[\#d9a13b\]\/15,
+html[data-theme="light"] .bg-\[\#d9a13b\]\/16,
+html[data-theme="light"] .bg-\[\#d9a13b\]\/18,
+html[data-theme="light"] .bg-\[\#d9a13b\]\/20 {
+  background: linear-gradient(
+    125deg,
+    rgba(224, 168, 52, 0.2) 0%,
+    rgba(45, 98, 181, 0.14) 100%
+  ) !important;
+}
+
+html[data-theme="light"] .border-\[\#d9a13b\],
+html[data-theme="light"] .border-\[\#d9a13b\]\/55,
+html[data-theme="light"] .border-\[\#d9a13b\]\/50,
+html[data-theme="light"] .border-\[\#d9a13b\]\/45,
+html[data-theme="light"] .border-\[\#d9a13b\]\/40 {
+  border-color: rgba(182, 122, 20, 0.44) !important;
+  border-right-color: rgba(30, 77, 155, 0.36) !important;
+}
+
+html[data-theme="light"] .border-\[\#ecc474\]\/50,
+html[data-theme="light"] .border-\[\#ecc474\]\/45,
+html[data-theme="light"] .border-\[\#ecc474\]\/40 {
+  border-color: rgba(182, 122, 20, 0.38) !important;
+}
+
+/* Keep controls sitting on dark photo/map overlays luminous even in Light Mode */
+html[data-theme="light"] .arch-keep-light :is(button, a, div).bg-\[\#d9a13b\],
+html[data-theme="light"] .arch-keep-light button.bg-\[\#d9a13b\].py-1 {
+  background: linear-gradient(
+    125deg,
+    rgba(235, 178, 66, 0.56) 0%,
+    rgba(45, 98, 181, 0.56) 100%
+  ) !important;
+  border-color: rgba(236, 194, 102, 0.64) !important;
+  border-right-color: rgba(111, 163, 230, 0.64) !important;
+  color: #fff8eb !important;
+  text-shadow: 0 1px 8px rgba(6, 12, 24, 0.5);
+}
+
+
+

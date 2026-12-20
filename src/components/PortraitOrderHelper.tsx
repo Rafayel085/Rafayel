@@ -2,8 +2,12 @@ import React, { useMemo, useRef, useState } from 'react';
 import { Clock, Send, Upload, X } from 'lucide-react';
 import { Lang } from '../data/portfolioData';
 
+import { Currency, formatMoney } from '../lib/currency';
+import { PhotoQualityChecker } from './PhotoQualityChecker';
+
 interface PortraitOrderHelperProps {
   lang: Lang;
+  currency: Currency;
   onSendPortraitOrder: (summary: string, refPhotoDataUrl: string | null) => void;
 }
 
@@ -135,6 +139,7 @@ function compressImageFile(file: File): Promise<string> {
 
 export const PortraitOrderHelper: React.FC<PortraitOrderHelperProps> = ({
   lang,
+  currency,
   onSendPortraitOrder,
 }) => {
   const t = COPY[lang];
@@ -180,14 +185,26 @@ export const PortraitOrderHelper: React.FC<PortraitOrderHelperProps> = ({
   };
 
   const handleApply = () => {
+    const priceLabel = `${formatMoney(estimate.total, currency)} – ${formatMoney(estimate.high, currency)}`;
+    const amdRef =
+      currency !== 'AMD'
+        ? ` (${estimate.total.toLocaleString()} – ${estimate.high.toLocaleString()} ֏)`
+        : '';
+    const frameLabel = framed
+      ? lang === 'en'
+        ? `Gallery Frame + Mat (+${formatMoney(12000, currency)})`
+        : lang === 'ru'
+        ? `Деревянная рама с паспарту (+${formatMoney(12000, currency)})`
+        : `Ապակիով փայտե շրջանակ (+${formatMoney(12000, currency)})`
+      : t.noFrame;
     const lines = [
       `${t.summaryTitle}:`,
       `• ${t.format}: ${t.sizeLabels[format]}`,
       `• ${t.technique}: ${tech === 'stippling' ? t.stippling : t.pencil}`,
       `• ${t.faces}: ${faces === 3 ? '3+' : faces}`,
-      `• ${t.framing}: ${framed ? t.withFrame : t.noFrame}`,
+      `• ${t.framing}: ${frameLabel}`,
       urgent ? `• ${t.urgent}` : '',
-      `• ${t.estPrice}: ${estimate.total.toLocaleString()} – ${estimate.high.toLocaleString()} ֏`,
+      `• ${t.estPrice}: ${priceLabel}${amdRef}`,
       `• ${t.estDays}: ${estimate.minDays}–${estimate.maxDays} ${t.daysSuffix}`,
     ].filter(Boolean);
     onSendPortraitOrder(lines.join('\n'), refPhotoUrl);
@@ -199,7 +216,7 @@ export const PortraitOrderHelper: React.FC<PortraitOrderHelperProps> = ({
       className="scroll-mt-24 py-16 md:py-20 border-t border-[#6fa3e6]/15"
     >
       <div className="mb-10 max-w-2xl">
-        <h2 className="font-[var(--font-display)] text-2xl sm:text-3xl font-semibold tracking-tight text-[#f4f2ed]">
+        <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#f4f2ed]">
           {t.heading}
         </h2>
         <p className="mt-3 text-[15px] text-[#a6b0c3] leading-relaxed">{t.sub}</p>
@@ -226,7 +243,7 @@ export const PortraitOrderHelper: React.FC<PortraitOrderHelperProps> = ({
                   >
                     <div className="text-sm font-semibold">{t.sizeLabels[key]}</div>
                     <div className="text-xs tabular-nums text-[#ecc474] mt-1">
-                      {BASE_PRICES[key].toLocaleString()} ֏+
+                      {formatMoney(BASE_PRICES[key], currency)}+
                     </div>
                   </button>
                 );
@@ -303,7 +320,7 @@ export const PortraitOrderHelper: React.FC<PortraitOrderHelperProps> = ({
                       : 'text-[#a6b0c3] hover:text-[#f4f2ed]'
                   }`}
                 >
-                  + Frame
+                  + {lang === 'hy' ? 'Շրջանակ' : lang === 'ru' ? 'Рама' : 'Frame'} ({formatMoney(12000, currency)})
                 </button>
               </div>
             </div>
@@ -339,32 +356,35 @@ export const PortraitOrderHelper: React.FC<PortraitOrderHelperProps> = ({
                 {t.uploadRef}
               </button>
             ) : (
-              <div className="flex items-center gap-3.5 p-2.5 rounded-xl border border-[#d9a13b]/40 bg-[#080f1e]/80">
-                <img
-                  src={refPhotoUrl}
-                  alt="Reference preview"
-                  className="w-16 h-16 object-cover rounded-lg border border-[#6fa3e6]/25 shrink-0"
-                />
-                <div className="flex-1 min-w-0">
-                  <p className="text-xs font-medium text-[#ecc474] truncate">{t.refAttachedLabel}</p>
-                  <div className="flex items-center gap-3 mt-1.5">
-                    <button
-                      type="button"
-                      onClick={() => fileRef.current?.click()}
-                      className="text-[11px] text-[#7fb0f0] hover:underline"
-                    >
-                      {t.changeRef}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setRefPhotoUrl(null)}
-                      className="inline-flex items-center gap-1 text-[11px] text-[#a6b0c3] hover:text-[#f4f2ed]"
-                    >
-                      <X className="w-3 h-3" />
-                      {t.removeRef}
-                    </button>
+              <div className="space-y-2.5">
+                <div className="flex items-center gap-3.5 p-2.5 rounded-xl border border-[#d9a13b]/40 bg-[#080f1e]/80">
+                  <img
+                    src={refPhotoUrl}
+                    alt="Reference preview"
+                    className="w-16 h-16 object-cover rounded-lg border border-[#6fa3e6]/25 shrink-0"
+                  />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-medium text-[#ecc474] truncate">{t.refAttachedLabel}</p>
+                    <div className="flex items-center gap-3 mt-1.5">
+                      <button
+                        type="button"
+                        onClick={() => fileRef.current?.click()}
+                        className="text-[11px] text-[#7fb0f0] hover:underline"
+                      >
+                        {t.changeRef}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setRefPhotoUrl(null)}
+                        className="inline-flex items-center gap-1 text-[11px] text-[#a6b0c3] hover:text-[#f4f2ed]"
+                      >
+                        <X className="w-3 h-3" />
+                        {t.removeRef}
+                      </button>
+                    </div>
                   </div>
                 </div>
+                <PhotoQualityChecker lang={lang} photoDataUrl={refPhotoUrl} />
               </div>
             )}
           </div>
@@ -374,9 +394,14 @@ export const PortraitOrderHelper: React.FC<PortraitOrderHelperProps> = ({
         <div className="rounded-xl border border-[#d9a13b]/35 bg-gradient-to-b from-[#132444]/85 to-[#091224]/95 p-6 space-y-5">
           <div>
             <p className="text-xs text-[#7fb0f0]">{t.estPrice}</p>
-            <p className="mt-1 font-[var(--font-display)] text-2xl sm:text-3xl font-semibold text-gold-blue tabular-nums">
-              {estimate.total.toLocaleString()} – {estimate.high.toLocaleString()} ֏
+            <p className="mt-1 font-display text-2xl sm:text-3xl font-semibold text-gold-blue tabular-nums">
+              {formatMoney(estimate.total, currency)} – {formatMoney(estimate.high, currency)}
             </p>
+            {currency !== 'AMD' && (
+              <p className="mt-1 text-[11px] text-[#8f9cb5] tabular-nums">
+                ≈ {estimate.total.toLocaleString()} – {estimate.high.toLocaleString()} ֏
+              </p>
+            )}
           </div>
 
           <div className="flex items-center gap-2.5 py-3 border-y border-[#6fa3e6]/16 text-sm text-[#e6e9ef]">

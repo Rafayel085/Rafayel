@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUp, Lock, Menu, Moon, Plus, Sun, X } from 'lucide-react';
+import { ArrowUp, Columns2, Lock, Menu, Moon, Plus, Shuffle, Sun, X } from 'lucide-react';
 import { onAuthStateChanged, User } from 'firebase/auth';
-import { collection, getDocs, limit, orderBy, query } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, limit, orderBy, query } from 'firebase/firestore';
 import {
   FAQ_DATA,
   Lang,
@@ -13,14 +13,18 @@ import {
   WORKS,
 } from './data/portfolioData';
 import { auth, db, handleFirestoreError, OperationType, testConnection } from './lib/firebase';
+import { Currency } from './lib/currency';
+import { DEFAULT_SITE_SETTINGS, getQueueLabel, SiteSettings } from './lib/promoAndVcard';
 import { BrandMark } from './components/BrandMark';
 import { ArtworkImage } from './components/ArtworkImage';
 import { HeroShowcase } from './components/HeroShowcase';
 import { CreativeTimeline } from './components/CreativeTimeline';
 import { BeforeAfterSlider } from './components/BeforeAfterSlider';
+import { ScaleAndCoverage } from './components/ScaleAndCoverage';
 import { WallMockupStudio } from './components/WallMockupStudio';
 import { KajaranMap } from './components/KajaranMap';
 import { LightboxModal } from './components/LightboxModal';
+import { ArtworkCompareModal } from './components/ArtworkCompareModal';
 import { CalculatorAndPricing } from './components/CalculatorAndPricing';
 import { PortraitOrderHelper } from './components/PortraitOrderHelper';
 import { ProcessReelsGallery } from './components/ProcessReelsGallery';
@@ -33,6 +37,11 @@ import { QrPlaqueGenerator } from './components/QrPlaqueGenerator';
 import { SponsorPdfDeck } from './components/SponsorPdfDeck';
 import { AdminPanel } from './components/AdminPanel';
 import { ContactSection } from './components/ContactSection';
+import { NewWorkAlertStrip } from './components/NewWorkAlertStrip';
+import { QuickContactDock } from './components/QuickContactDock';
+import { GiftCardGenerator } from './components/GiftCardGenerator';
+import { PortraitFramePreview } from './components/PortraitFramePreview';
+import { OfflineIndicator, PWAInstallButton } from './components/PWAInstallButton';
 
 const ATTACH_LABELS = {
   hy: { mockup: 'Կցված է պատի նախադիտում', portrait: 'Կցված է դիմանկարի հղման լուսանկար' },
@@ -44,6 +53,14 @@ type ThemeMode = 'dark' | 'light';
 
 export default function App() {
   const [lang, setLang] = useState<Lang>('hy');
+  const [currency, setCurrency] = useState<Currency>(() => {
+    try {
+      const saved = localStorage.getItem('ra_currency');
+      return saved === 'USD' || saved === 'EUR' ? saved : 'AMD';
+    } catch {
+      return 'AMD';
+    }
+  });
   const [theme, setTheme] = useState<ThemeMode>(() => {
     try {
       return localStorage.getItem('ra_theme') === 'light' ? 'light' : 'dark';
@@ -59,6 +76,25 @@ export default function App() {
   const [adminOpen, setAdminOpen] = useState(false);
   const [refreshToken, setRefreshToken] = useState(0);
   const [remoteWorks, setRemoteWorks] = useState<WorkItem[]>([]);
+
+  const [fontScale, setFontScale] = useState<'normal' | 'lg' | 'xl'>(() => {
+    try {
+      const saved = localStorage.getItem('ra_font_scale');
+      return saved === 'lg' || saved === 'xl' ? saved : 'normal';
+    } catch {
+      return 'normal';
+    }
+  });
+  const [siteSettings, setSiteSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
+  const [compareOpen, setCompareOpen] = useState(false);
+  const [recentIds, setRecentIds] = useState<number[]>(() => {
+    try {
+      const parsed = JSON.parse(localStorage.getItem('ra_recent_works') || '[]');
+      return Array.isArray(parsed) ? parsed.filter((n) => typeof n === 'number').slice(0, 4) : [];
+    } catch {
+      return [];
+    }
+  });
 
   const [categoryFilter, setCategoryFilter] = useState<'all' | 'mural' | 'drawing'>('all');
   const [yearFilter, setYearFilter] = useState<'all' | '2026' | '2024' | '2023'>('all');
@@ -92,6 +128,61 @@ export default function App() {
       // ignore storage quota errors
     }
   }, [theme]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('ra_currency', currency);
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [currency]);
+
+  useEffect(() => {
+    const pct = fontScale === 'xl' ? '114%' : fontScale === 'lg' ? '107%' : '100%';
+    document.documentElement.style.fontSize = pct;
+    try {
+      localStorage.setItem('ra_font_scale', fontScale);
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [fontScale]);
+
+  useEffect(() => {
+    if (!lightboxWork) return;
+    setRecentIds((prev) => {
+      const next = [lightboxWork.id, ...prev.filter((id) => id !== lightboxWork.id)].slice(0, 4);
+      try {
+        localStorage.setItem('ra_recent_works', JSON.stringify(next));
+      } catch {
+        // ignore storage quota errors
+      }
+      return next;
+    });
+  }, [lightboxWork]);
+
+  useEffect(() => {
+    let active = true;
+    getDoc(doc(db, 'siteSettings', 'queue'))
+      .then((snap) => {
+        if (!active || !snap.exists()) return;
+        const d = snap.data();
+        setSiteSettings({
+          queueTone: d.queueTone === 'open' || d.queueTone === 'full' ? d.queueTone : 'limited',
+          queueHy: typeof d.queueHy === 'string' && d.queueHy ? d.queueHy : DEFAULT_SITE_SETTINGS.queueHy,
+          queueEn: typeof d.queueEn === 'string' && d.queueEn ? d.queueEn : DEFAULT_SITE_SETTINGS.queueEn,
+          queueRu: typeof d.queueRu === 'string' && d.queueRu ? d.queueRu : DEFAULT_SITE_SETTINGS.queueRu,
+          promoCode: typeof d.promoCode === 'string' ? d.promoCode : DEFAULT_SITE_SETTINGS.promoCode,
+          promoPercent:
+            typeof d.promoPercent === 'number' ? d.promoPercent : DEFAULT_SITE_SETTINGS.promoPercent,
+        });
+      })
+      .catch(() => {
+        // keep defaults silently when offline
+      });
+    return () => {
+      active = false;
+    };
+  }, [refreshToken]);
 
   useEffect(() => {
     let active = true;
@@ -154,6 +245,15 @@ export default function App() {
     onScroll();
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
 
   useEffect(() => {
     const match = window.location.hash.match(/^#work-(\d+)$/);
@@ -246,20 +346,20 @@ export default function App() {
             : 'bg-[#070d19]/55 backdrop-blur-sm border-b border-transparent'
         }`}
       >
-        <div className="max-w-6xl mx-auto px-5 h-[72px] flex items-center justify-between gap-6">
+        <div className="max-w-6xl mx-auto px-4 sm:px-5 h-[72px] flex items-center justify-between gap-3 xl:gap-6">
           {/* Zone 1: Brand wordmark */}
           <a
             href="#top"
-            className="inline-flex items-center gap-3 whitespace-nowrap shrink-0 group"
+            className="inline-flex items-center gap-2 whitespace-nowrap shrink min-w-0 group"
           >
-            <BrandMark className="w-8 h-8 shrink-0" />
-            <span className="font-[var(--font-display)] text-base sm:text-lg font-semibold tracking-wider text-[#f4f2ed] group-hover:text-[#ecc474] transition-colors">
+            <BrandMark className="w-7 h-7 sm:w-8 sm:h-8 shrink-0" />
+            <span className="font-decorative text-xs sm:text-base xl:text-lg font-bold tracking-wide sm:tracking-wider text-gold-blue brand-glow group-hover:brightness-110 transition-all truncate">
               RAFAYEL ATAYAN
             </span>
           </a>
 
           {/* Zone 2: Clean single-line nav links */}
-          <nav className="hidden lg:flex items-center gap-7 text-[13px] font-medium text-[#a6b0c3]">
+          <nav className="hidden lg:flex items-center gap-4 xl:gap-7 text-[13px] font-medium text-[#a6b0c3]">
             {navItems.map((item) => (
               <a
                 key={item.href}
@@ -271,17 +371,41 @@ export default function App() {
             ))}
           </nav>
 
-          {/* Zone 3: Theme Toggle + Language Toggle + Primary Action */}
-          <div className="flex items-center gap-2.5 shrink-0">
+          {/* Zone 3: PWA Install + Theme Toggle + Currency + Language Toggle + Primary Action */}
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+            <PWAInstallButton lang={lang} compact />
             <button
               type="button"
               onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
               aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
               title={theme === 'dark' ? 'Day mode' : 'Night mode'}
-              className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-[#0d172a] border border-[#6fa3e6]/22 text-[#ecc474] hover:border-[#d9a13b]/60 transition-colors"
+              className="inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-[#0d172a] border border-[#6fa3e6]/22 text-[#ecc474] hover:border-[#d9a13b]/60 transition-colors"
             >
               {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
+
+            <button
+              type="button"
+              onClick={() =>
+                setFontScale((prev) => (prev === 'normal' ? 'lg' : prev === 'lg' ? 'xl' : 'normal'))
+              }
+              title={lang === 'hy' ? 'Տեքստի չափս' : lang === 'ru' ? 'Размер текста' : 'Text size'}
+              aria-label="Text size"
+              className="hidden sm:inline-flex items-center justify-center h-9 px-2 rounded-lg bg-[#0d172a] border border-[#6fa3e6]/22 text-[11px] font-semibold text-[#ecc474] hover:border-[#d9a13b]/60 transition-colors shrink-0"
+            >
+              {fontScale === 'normal' ? 'A' : fontScale === 'lg' ? 'A+' : 'A++'}
+            </button>
+
+            <select
+              aria-label="Currency"
+              value={currency}
+              onChange={(e) => setCurrency(e.target.value as Currency)}
+              className="hidden sm:block h-9 px-2 rounded-lg bg-[#0d172a] border border-[#6fa3e6]/22 text-[11px] font-semibold text-[#ecc474] focus:outline-none focus:border-[#d9a13b] cursor-pointer"
+            >
+              <option value="AMD">֏ AMD</option>
+              <option value="USD">$ USD</option>
+              <option value="EUR">€ EUR</option>
+            </select>
 
             <div className="inline-flex items-center rounded-lg bg-[#0d172a] border border-[#6fa3e6]/20 p-0.5">
               {(['hy', 'en', 'ru'] as Lang[]).map((code) => (
@@ -289,7 +413,7 @@ export default function App() {
                   key={code}
                   type="button"
                   onClick={() => setLang(code)}
-                  className={`px-2 py-1 rounded-md text-[11px] font-semibold transition-colors whitespace-nowrap ${
+                  className={`px-1.5 sm:px-2 py-1 rounded-md text-[10px] sm:text-[11px] font-semibold transition-colors whitespace-nowrap ${
                     lang === code
                       ? 'bg-[#d9a13b] text-[#070b14]'
                       : 'text-[#a6b0c3] hover:text-[#f4f2ed]'
@@ -302,7 +426,7 @@ export default function App() {
 
             <a
               href="#contact"
-              className="hidden sm:inline-flex items-center h-9 px-4 rounded-lg bg-[#d9a13b] text-[#070b14] text-xs font-semibold hover:bg-[#ecc474] transition-colors whitespace-nowrap shrink-0"
+              className="hidden sm:inline-flex items-center h-9 px-3.5 xl:px-4 rounded-lg bg-[#d9a13b] text-[#070b14] text-xs font-semibold hover:bg-[#ecc474] transition-colors whitespace-nowrap shrink-0"
             >
               {t.navCta}
             </a>
@@ -312,7 +436,7 @@ export default function App() {
               onClick={() => setMenuOpen((prev) => !prev)}
               aria-label="Toggle menu"
               aria-expanded={menuOpen}
-              className="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-[#6fa3e6]/28 text-[#f4f2ed] hover:border-[#d9a13b]/60"
+              className="lg:hidden inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-lg border border-[#6fa3e6]/28 text-[#f4f2ed] hover:border-[#d9a13b]/60"
             >
               {menuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
@@ -321,7 +445,7 @@ export default function App() {
 
         {/* Mobile Drawer */}
         {menuOpen && (
-          <div className="lg:hidden border-t border-[#6fa3e6]/18 bg-[#091224]/98 backdrop-blur-md px-5 py-4 space-y-1">
+          <div className="lg:hidden max-h-[calc(100dvh-72px)] overflow-y-auto border-t border-[#6fa3e6]/18 bg-[#091224]/98 backdrop-blur-md px-5 py-4 space-y-1">
             {navItems.map((item) => (
               <a
                 key={item.href}
@@ -335,6 +459,18 @@ export default function App() {
             <a href="#timeline" onClick={() => setMenuOpen(false)} className="block py-2.5 text-sm font-medium text-[#d6dce8] hover:text-[#ecc474]">
               2023 → 2026
             </a>
+            <a href="#mockup" onClick={() => setMenuOpen(false)} className="block py-2.5 text-sm font-medium text-[#d6dce8] hover:text-[#ecc474]">
+              {lang === 'hy' ? 'Պատի նախադիտում' : lang === 'ru' ? 'Примерка на стену' : 'Wall Mockup'}
+            </a>
+            <a href="#calculator" onClick={() => setMenuOpen(false)} className="block py-2.5 text-sm font-medium text-[#d6dce8] hover:text-[#ecc474]">
+              {lang === 'hy' ? 'Գների հաշվիչ' : lang === 'ru' ? 'Калькулятор цен' : 'Price Calculator'}
+            </a>
+            <a href="#frame-preview" onClick={() => setMenuOpen(false)} className="block py-2.5 text-sm font-medium text-[#d6dce8] hover:text-[#ecc474]">
+              {lang === 'hy' ? 'Շրջանակով նախադիտում' : lang === 'ru' ? 'Портрет в раме' : 'Frame Preview'}
+            </a>
+            <a href="#gift-card" onClick={() => setMenuOpen(false)} className="block py-2.5 text-sm font-medium text-[#d6dce8] hover:text-[#ecc474]">
+              {lang === 'hy' ? 'Նվեր-վկայագիր' : lang === 'ru' ? 'Подарочная карта' : 'Gift Card'}
+            </a>
             <a href="#reviews" onClick={() => setMenuOpen(false)} className="block py-2.5 text-sm font-medium text-[#d6dce8] hover:text-[#ecc474]">
               {lang === 'hy' ? 'Կարծիքներ' : lang === 'ru' ? 'Отзывы' : 'Reviews'}
             </a>
@@ -344,6 +480,44 @@ export default function App() {
             <a href="#sponsor-pdf" onClick={() => setMenuOpen(false)} className="block py-2.5 text-sm font-medium text-[#d6dce8] hover:text-[#ecc474]">
               Sponsor PDF
             </a>
+            <a href="#faq" onClick={() => setMenuOpen(false)} className="block py-2.5 text-sm font-medium text-[#d6dce8] hover:text-[#ecc474]">
+              FAQ
+            </a>
+            <div className="flex items-center gap-2 pt-2">
+              {(['AMD', 'USD', 'EUR'] as Currency[]).map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => setCurrency(code)}
+                  className={`flex-1 py-2 rounded-lg text-xs font-semibold border transition-colors ${
+                    currency === code
+                      ? 'bg-[#d9a13b] text-[#070b14] border-[#d9a13b]'
+                      : 'bg-[#0d172a] text-[#a6b0c3] border-[#6fa3e6]/20'
+                  }`}
+                >
+                  {code === 'AMD' ? '֏ AMD' : code === 'USD' ? '$ USD' : '€ EUR'}
+                </button>
+              ))}
+            </div>
+            <div className="flex items-center gap-2 pt-1">
+              {(['normal', 'lg', 'xl'] as const).map((fs) => (
+                <button
+                  key={fs}
+                  type="button"
+                  onClick={() => setFontScale(fs)}
+                  className={`flex-1 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+                    fontScale === fs
+                      ? 'bg-[#d9a13b] text-[#fff8eb] border-[#d9a13b]'
+                      : 'bg-[#0d172a] text-[#a6b0c3] border-[#6fa3e6]/20'
+                  }`}
+                >
+                  {fs === 'normal' ? 'A' : fs === 'lg' ? 'A+' : 'A++'}
+                </button>
+              ))}
+            </div>
+            <div className="pt-2">
+              <PWAInstallButton lang={lang} />
+            </div>
             <a
               href="#contact"
               onClick={() => setMenuOpen(false)}
@@ -359,11 +533,34 @@ export default function App() {
         {/* Split-Screen Hero with Exclusive Arched Sculpture Showcase */}
         <section className="pt-10 pb-14 md:pt-14 md:pb-20 grid grid-cols-1 lg:grid-cols-[1.2fr_0.8fr] gap-12 lg:gap-14 items-center">
           <div className="space-y-6">
-            <p className="inline-flex items-center gap-2.5 text-xs font-medium tracking-[0.14em] uppercase text-[#7fb0f0]">
-              <span className="w-8 h-px bg-gradient-to-r from-[#d9a13b] to-[#6fa3e6]" />
-              {t.heroTag}
-            </p>
-            <h1 className="font-[var(--font-display)] text-3xl sm:text-4xl lg:text-[2.85rem] font-semibold leading-[1.18] tracking-tight text-[#f4f2ed] max-w-2xl [text-wrap:balance]">
+            <div className="flex flex-wrap items-center gap-3">
+              <p className="inline-flex items-center gap-2.5 text-xs font-medium tracking-[0.14em] uppercase text-[#7fb0f0]">
+                <span className="w-8 h-px bg-gradient-to-r from-[#d9a13b] to-[#6fa3e6]" />
+                {t.heroTag}
+              </p>
+              <a
+                href="#booking"
+                className={`inline-flex items-center gap-2 px-3 py-1 rounded-full border text-[11px] font-medium transition-opacity hover:opacity-90 ${
+                  siteSettings.queueTone === 'open'
+                    ? 'border-emerald-400/40 bg-emerald-500/12 text-emerald-200'
+                    : siteSettings.queueTone === 'full'
+                    ? 'border-rose-400/40 bg-rose-500/12 text-rose-200'
+                    : 'border-[#ecc474]/45 bg-[#d9a13b]/14 text-[#f6e4b8]'
+                }`}
+              >
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    siteSettings.queueTone === 'open'
+                      ? 'bg-emerald-400'
+                      : siteSettings.queueTone === 'full'
+                      ? 'bg-rose-400'
+                      : 'bg-[#ecc474]'
+                  }`}
+                />
+                {getQueueLabel(siteSettings, lang)}
+              </a>
+            </div>
+            <h1 className="font-display hero-glow text-3xl sm:text-4xl lg:text-[2.9rem] font-semibold leading-[1.18] tracking-tight text-[#f4f2ed] max-w-2xl [text-wrap:balance]">
               {t.heroTitle}
             </h1>
             <p className="text-[15px] sm:text-base text-[#a6b0c3] leading-relaxed max-w-xl">
@@ -423,7 +620,7 @@ export default function App() {
           className="overflow-hidden py-7 border-b border-[#6fa3e6]/12 select-none"
           aria-hidden="true"
         >
-          <div className="marquee-track font-[var(--font-display)] text-lg sm:text-2xl tracking-[0.18em] text-[#7fb0f0]/25">
+          <div className="marquee-track font-decorative text-lg sm:text-2xl tracking-[0.18em] text-[#7fb0f0]/30">
             <span>RAFAYEL ATAYAN</span><span className="text-[#d9a13b]/55">·</span>
             <span>MURALIST</span><span className="text-[#d9a13b]/55">·</span>
             <span>KAJARAN</span><span className="text-[#d9a13b]/55">·</span>
@@ -440,7 +637,7 @@ export default function App() {
         {/* Selected Works Gallery */}
         <section id="works" className="scroll-mt-24 py-16 md:py-20">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
-            <h2 className="font-[var(--font-display)] text-2xl sm:text-3xl font-semibold tracking-tight text-[#f4f2ed]">
+            <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#f4f2ed]">
               {t.worksHeading}
             </h2>
             <div className="flex flex-col sm:items-end gap-2.5">
@@ -460,24 +657,69 @@ export default function App() {
                   </button>
                 ))}
               </div>
-              <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#0d172a] border border-[#6fa3e6]/20 self-start sm:self-auto">
-                {(['all', '2026', '2024', '2023'] as const).map((yr) => (
-                  <button
-                    key={yr}
-                    type="button"
-                    onClick={() => setYearFilter(yr)}
-                    className={`px-3 py-1 rounded-md text-xs font-medium tabular-nums transition-colors whitespace-nowrap ${
-                      yearFilter === yr
-                        ? 'bg-[#d9a13b] text-[#070b14]'
-                        : 'text-[#a6b0c3] hover:text-[#f4f2ed]'
-                    }`}
-                  >
-                    {yr === 'all' ? t.yAll : yr}
-                  </button>
-                ))}
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#0d172a] border border-[#6fa3e6]/20 self-start sm:self-auto">
+                  {(['all', '2026', '2024', '2023'] as const).map((yr) => (
+                    <button
+                      key={yr}
+                      type="button"
+                      onClick={() => setYearFilter(yr)}
+                      className={`px-3 py-1 rounded-md text-xs font-medium tabular-nums transition-colors whitespace-nowrap ${
+                        yearFilter === yr
+                          ? 'bg-[#d9a13b] text-[#070b14]'
+                          : 'text-[#a6b0c3] hover:text-[#f4f2ed]'
+                      }`}
+                    >
+                      {yr === 'all' ? t.yAll : yr}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const pool = filteredWorks.length > 0 ? filteredWorks : allWorks;
+                    if (pool.length === 0) return;
+                    const pick = pool[Math.floor(Math.random() * pool.length)];
+                    setLightboxWork(pick);
+                  }}
+                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-[#6fa3e6]/28 bg-[#0d172a] text-xs font-medium text-[#ecc474] hover:border-[#d9a13b]/60 transition-colors whitespace-nowrap"
+                >
+                  <Shuffle className="w-3.5 h-3.5" />
+                  {lang === 'hy' ? 'Պատահական' : lang === 'ru' ? 'Случайная' : 'Random'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCompareOpen(true)}
+                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-[#6fa3e6]/28 bg-[#0d172a] text-xs font-medium text-[#7fb0f0] hover:border-[#d9a13b]/60 transition-colors whitespace-nowrap"
+                >
+                  <Columns2 className="w-3.5 h-3.5" />
+                  {lang === 'hy' ? 'Համեմատել' : lang === 'ru' ? 'Сравнить' : 'Compare'}
+                </button>
               </div>
             </div>
           </div>
+
+          {recentIds.length > 0 && (
+            <div className="mb-8 flex flex-wrap items-center gap-2.5 text-xs">
+              <span className="text-[#8f9cb5] font-medium whitespace-nowrap">
+                {lang === 'hy' ? 'Վերջերս դիտված․' : lang === 'ru' ? 'Недавно просмотрено:' : 'Recently viewed:'}
+              </span>
+              {recentIds
+                .map((id) => allWorks.find((w) => w.id === id))
+                .filter((w): w is WorkItem => Boolean(w))
+                .map((w) => (
+                  <button
+                    key={w.id}
+                    type="button"
+                    onClick={() => setLightboxWork(w)}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[#6fa3e6]/20 bg-[#0d172a]/80 text-[#d6dce8] hover:border-[#d9a13b]/55 hover:text-[#ecc474] transition-colors"
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#ecc474]" />
+                    <span className="max-w-[160px] truncate">{w[lang].shortLabel}</span>
+                  </button>
+                ))}
+            </div>
+          )}
 
           {filteredWorks.length === 0 ? (
             <div className="py-16 px-6 text-center rounded-2xl border border-dashed border-[#6fa3e6]/30 text-sm text-[#a6b0c3]">
@@ -491,7 +733,7 @@ export default function App() {
                   <article
                     key={work.id}
                     onClick={() => setLightboxWork(work)}
-                    className="group flex flex-col rounded-2xl overflow-hidden border border-[#6fa3e6]/16 bg-[#0d172a]/90 hover:border-[#d9a13b]/55 transition-colors cursor-pointer"
+                    className="group luminous-card luminous-sheen flex flex-col rounded-2xl border border-[#6fa3e6]/22 bg-[#0d172a]/90 hover:border-[#d9a13b]/70 transition-colors cursor-pointer"
                   >
                     <div className="aspect-[4/3] w-full overflow-hidden bg-[#080f1d]">
                       <ArtworkImage
@@ -537,6 +779,9 @@ export default function App() {
           afterLabel={t.baAfter}
         />
 
+        {/* Human Scale Comparison & Geographic Coverage */}
+        <ScaleAndCoverage lang={lang} />
+
         {/* Interactive Wall Mockup Studio */}
         <WallMockupStudio lang={lang} onAttachMockup={handleAttachMockup} />
 
@@ -550,13 +795,33 @@ export default function App() {
         />
 
         {/* Ready Originals & Signed Prints Shop */}
-        <ShopSection lang={lang} onOrderItem={handleSendPreset} refreshToken={refreshToken} />
+        <ShopSection
+          lang={lang}
+          currency={currency}
+          onOrderItem={handleSendPreset}
+          refreshToken={refreshToken}
+        />
 
         {/* Area Estimator & Pricing Guide */}
-        <CalculatorAndPricing lang={lang} onSendPreset={handleSendPreset} />
+        <CalculatorAndPricing
+          lang={lang}
+          currency={currency}
+          siteSettings={siteSettings}
+          onSendPreset={handleSendPreset}
+        />
 
         {/* Portrait Commission Helper */}
-        <PortraitOrderHelper lang={lang} onSendPortraitOrder={handleSendPortraitOrder} />
+        <PortraitOrderHelper
+          lang={lang}
+          currency={currency}
+          onSendPortraitOrder={handleSendPortraitOrder}
+        />
+
+        {/* Portrait Frame & Scale Preview (A4 / A3 / A2 on Paper) */}
+        <PortraitFramePreview lang={lang} onOrderFramed={handleSendPreset} />
+
+        {/* Personalized Gift Certificate Generator */}
+        <GiftCardGenerator lang={lang} onOrderGift={handleSendPreset} />
 
         {/* Availability Calendar */}
         <BookingCalendar lang={lang} onReserve={handleSendPreset} refreshToken={refreshToken} />
@@ -567,7 +832,7 @@ export default function App() {
         {/* Materials & Technique */}
         <section id="materials" className="scroll-mt-24 py-16 md:py-20 border-t border-[#6fa3e6]/15">
           <div className="mb-10 max-w-2xl">
-            <h2 className="font-[var(--font-display)] text-2xl sm:text-3xl font-semibold tracking-tight text-[#f4f2ed]">
+            <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#f4f2ed]">
               {t.materialsHeading}
             </h2>
             <p className="mt-3 text-[15px] text-[#a6b0c3] leading-relaxed">{t.materialsSub}</p>
@@ -592,7 +857,7 @@ export default function App() {
         {/* Process & Reels Gallery */}
         <section id="process" className="scroll-mt-24 py-16 md:py-20 border-t border-[#6fa3e6]/15">
           <div className="mb-10 max-w-2xl">
-            <h2 className="font-[var(--font-display)] text-2xl sm:text-3xl font-semibold tracking-tight text-[#f4f2ed]">
+            <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#f4f2ed]">
               {t.processHeading}
             </h2>
             <p className="mt-3 text-[15px] text-[#a6b0c3] leading-relaxed">{t.processSub}</p>
@@ -630,7 +895,7 @@ export default function App() {
         {/* FAQ */}
         <section id="faq" className="scroll-mt-24 py-16 md:py-20 border-t border-[#6fa3e6]/15">
           <div className="mb-10 max-w-2xl">
-            <h2 className="font-[var(--font-display)] text-2xl sm:text-3xl font-semibold tracking-tight text-[#f4f2ed]">
+            <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#f4f2ed]">
               {t.faqHeading}
             </h2>
             <p className="mt-3 text-[15px] text-[#a6b0c3] leading-relaxed">{t.faqSub}</p>
@@ -672,8 +937,12 @@ export default function App() {
           onClearMockup={() => setAttachedMockupUrl(null)}
           onChangeTopic={setPresetTopic}
           onChangeMessage={setPresetMessage}
+          siteSettings={siteSettings}
           messageInputRef={messageInputRef}
         />
+
+        {/* New Artwork & Open Slot Alerts */}
+        <NewWorkAlertStrip lang={lang} />
       </main>
 
       <footer className="relative z-10 border-t border-[#6fa3e6]/16 py-8 px-5">
@@ -701,6 +970,8 @@ export default function App() {
         </button>
       )}
 
+      <QuickContactDock lang={lang} />
+
       <LightboxModal
         work={lightboxWork}
         lang={lang}
@@ -708,6 +979,34 @@ export default function App() {
         onPrev={() => handleStepLightbox(-1)}
         onNext={() => handleStepLightbox(1)}
         onShowOnMap={handleShowOnMap}
+        onOrderStyle={(work) => {
+          setLightboxWork(null);
+          const topic = work.category === 'drawing' ? 'portrait' : 'mural';
+          const prefix =
+            lang === 'hy'
+              ? `Ուզում եմ պատվիրել հենց «${work[lang].shortLabel}» (${work.year}) ոճով․ `
+              : lang === 'ru'
+              ? `Хочу заказать в стиле «${work[lang].shortLabel}» (${work.year}): `
+              : `I would like to commission something in the style of "${work[lang].shortLabel}" (${work.year}): `;
+          handleSendPreset(topic, prefix);
+        }}
+      />
+
+      <ArtworkCompareModal
+        open={compareOpen}
+        lang={lang}
+        works={allWorks}
+        onClose={() => setCompareOpen(false)}
+        onOrderStyle={(work) => {
+          const topic = work.category === 'drawing' ? 'portrait' : 'mural';
+          const prefix =
+            lang === 'hy'
+              ? `Ուզում եմ պատվիրել «${work[lang].shortLabel}» (${work.year}) ոճով․ `
+              : lang === 'ru'
+              ? `Хочу заказать в стиле «${work[lang].shortLabel}» (${work.year}): `
+              : `I would like to commission in the style of "${work[lang].shortLabel}" (${work.year}): `;
+          handleSendPreset(topic, prefix);
+        }}
       />
 
       <AdminPanel
@@ -717,6 +1016,8 @@ export default function App() {
         onClose={() => setAdminOpen(false)}
         onDataChanged={() => setRefreshToken((n) => n + 1)}
       />
+
+      <OfflineIndicator lang={lang} />
     </div>
   );
 }

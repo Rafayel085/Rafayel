@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Check, ChevronDown, Copy, Mail, Send, X } from 'lucide-react';
+import { Check, ChevronDown, Copy, Mail, Send, UserPlus, X } from 'lucide-react';
 import {
   buildSponsorLetter,
   CONTACT,
@@ -8,6 +8,7 @@ import {
   SPONSOR_EXAMPLE_NAME,
   UI_TEXT,
 } from '../data/portfolioData';
+import { downloadArtistVCard, resolvePromoPercent, SiteSettings } from '../lib/promoAndVcard';
 
 interface ContactSectionProps {
   lang: Lang;
@@ -18,6 +19,7 @@ interface ContactSectionProps {
   attachedMockupUrl: string | null;
   attachmentLabel?: string;
   onClearMockup: () => void;
+  siteSettings?: SiteSettings | null;
   messageInputRef: React.RefObject<HTMLTextAreaElement | null>;
 }
 
@@ -90,6 +92,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
   attachedMockupUrl,
   attachmentLabel,
   onClearMockup,
+  siteSettings,
   messageInputRef,
 }) => {
   const t = UI_TEXT[lang];
@@ -99,6 +102,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
   const [name, setName] = useState('');
   const [contact, setContact] = useState('');
   const [city, setCity] = useState('');
+  const [promoCode, setPromoCode] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState<{ kind: 'idle' | 'ok' | 'warn' | 'err'; text: string }>({
     kind: 'idle',
@@ -136,12 +140,18 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
     [lang, spOrg, spTheme, spZone, t]
   );
 
+  const promoPct = useMemo(
+    () => resolvePromoPercent(promoCode, siteSettings),
+    [promoCode, siteSettings]
+  );
+
   const composeInquiry = () => {
     const lines: string[] = [];
     if (name.trim()) lines.push(`Name: ${name.trim()}`);
     if (contact.trim()) lines.push(`Contact: ${contact.trim()}`);
     if (city.trim()) lines.push(`Location: ${city.trim()}`);
     lines.push(`Topic: ${topicLabels[presetTopic] || t.optMural}`);
+    if (promoPct > 0) lines.push(`Promo Code: ${promoCode.trim().toUpperCase()} (-${promoPct}%)`);
     if (presetMessage.trim()) lines.push(`Message: ${presetMessage.trim()}`);
     return lines.join('\n');
   };
@@ -168,7 +178,10 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
           contact: contact.trim(),
           city: city.trim(),
           topic: presetTopic,
-          message: presetMessage.trim(),
+          message:
+            promoPct > 0
+              ? `[PROMO ${promoCode.trim().toUpperCase()} -${promoPct}%] ${presetMessage.trim()}`
+              : presetMessage.trim(),
           mockupDataUrl: attachedMockupUrl || undefined,
         }),
       });
@@ -178,6 +191,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
         setName('');
         setContact('');
         setCity('');
+        setPromoCode('');
         onChangeMessage('');
         onClearMockup();
       } else {
@@ -217,7 +231,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
       <div className="rounded-2xl border border-[#6fa3e6]/22 bg-[#0d172a]/92 p-6 sm:p-8 lg:p-10 shadow-[0_24px_60px_-25px_rgba(0,0,0,0.75)]">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div className="max-w-2xl">
-            <h2 className="font-[var(--font-display)] text-2xl sm:text-3xl font-semibold tracking-tight text-[#f3f1ec]">
+            <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#f3f1ec]">
               {t.contactTitle}
             </h2>
             <p className="mt-3 text-[15px] text-[#a6a29a] leading-relaxed">{t.contactDesc}</p>
@@ -327,7 +341,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
 
             <div>
               <p className="text-xs text-[#858179] mb-2">{t.sponsorPreviewLabel}</p>
-              <pre className="whitespace-pre-wrap font-[var(--font-sans)] text-xs leading-relaxed text-[#d4d0c7] bg-[#0b0b0d] border border-white/[0.08] rounded-xl p-4 max-h-56 overflow-y-auto">
+              <pre className="whitespace-pre-wrap font-sans text-xs leading-relaxed text-[#d4d0c7] bg-[#0b0b0d] border border-white/[0.08] rounded-xl p-4 max-h-56 overflow-y-auto">
                 {sponsorPreview}
               </pre>
             </div>
@@ -424,6 +438,41 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
             />
           </label>
 
+          <label className="md:col-span-2 flex flex-col gap-1.5 text-xs text-[#a6a29a]">
+            <span>
+              {lang === 'hy'
+                ? 'Պրոմո-կոդ / զեղչի կոդ (ըստ ցանկության)'
+                : lang === 'ru'
+                ? 'Промокод (необязательно)'
+                : 'Promo code (optional)'}
+            </span>
+            <div className="flex items-center gap-2 max-w-xs">
+              <input
+                type="text"
+                maxLength={24}
+                value={promoCode}
+                onChange={(e) => setPromoCode(e.target.value)}
+                placeholder="ATAYAN10"
+                className="flex-1 h-10 px-3 rounded-lg bg-[#0b0b0d] border border-white/[0.12] text-xs uppercase text-[#f3f1ec] focus:outline-none focus:border-[#d9a13b]"
+              />
+              {promoCode.trim() && (
+                <span
+                  className={`text-xs font-medium whitespace-nowrap ${
+                    promoPct > 0 ? 'text-emerald-300' : 'text-rose-300'
+                  }`}
+                >
+                  {promoPct > 0
+                    ? `-${promoPct}%`
+                    : lang === 'hy'
+                    ? 'Սխալ'
+                    : lang === 'ru'
+                    ? 'Нет'
+                    : 'Invalid'}
+                </span>
+              )}
+            </div>
+          </label>
+
           {/* Attached Wall Mockup Preview */}
           {attachedMockupUrl && (
             <div className="md:col-span-2 flex items-center gap-4 p-3 rounded-xl border border-[#d9a13b]/40 bg-[#080f1e]/85">
@@ -472,6 +521,14 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
               >
                 {copiedKey === 'msg' ? <Check className="w-4 h-4 text-[#d9a13b]" /> : <Copy className="w-4 h-4" />}
                 {copiedKey === 'msg' ? t.copied : t.copyMsgBtn}
+              </button>
+              <button
+                type="button"
+                onClick={downloadArtistVCard}
+                className="inline-flex items-center gap-1.5 h-11 px-4 rounded-lg border border-[#6fa3e6]/30 text-sm font-medium text-[#ecc474] hover:border-[#d9a13b]/60 transition-colors"
+              >
+                <UserPlus className="w-4 h-4" />
+                {lang === 'hy' ? 'Պահպանել կոնտակտը' : lang === 'ru' ? 'Сохранить контакт' : 'Save Contact'}
               </button>
             </div>
           </div>

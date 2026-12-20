@@ -118,7 +118,7 @@ export const OrderTracker: React.FC<{ lang: Lang }> = ({ lang }) => {
     >
       <div className="rounded-2xl border border-[#6fa3e6]/22 bg-[#0d172a]/90 p-6 sm:p-8 max-w-4xl mx-auto">
         <div className="max-w-2xl mb-6">
-          <h2 className="font-[var(--font-display)] text-2xl sm:text-3xl font-semibold tracking-tight text-[#f4f2ed]">
+          <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#f4f2ed]">
             {t.heading}
           </h2>
           <p className="mt-2.5 text-sm sm:text-[15px] text-[#a6b0c3] leading-relaxed">{t.sub}</p>

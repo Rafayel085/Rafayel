@@ -166,7 +166,7 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
               <p className="text-[10px] tracking-[0.26em] uppercase text-[#7fb0f0]">
                 KAJARAN · ARMENIA
               </p>
-              <h3 className="mt-2 font-[var(--font-display)] text-xl font-semibold tracking-wider text-gold-blue">
+              <h3 className="mt-2 font-decorative text-xl font-bold tracking-wider text-gold-blue brand-glow">
                 RAFAYEL ATAYAN
               </h3>
               <p className="mt-1.5 text-xs text-[#a6b0c3]">{backMeta}</p>

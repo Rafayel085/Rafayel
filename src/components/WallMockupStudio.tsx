@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Download, ImagePlus, RotateCcw, Send, Upload } from 'lucide-react';
+import { Download, ImagePlus, RotateCcw, Send, Share2, Upload } from 'lucide-react';
 import { Lang, WORKS } from '../data/portfolioData';
 import { BrandMark } from './BrandMark';
 
@@ -8,14 +8,18 @@ interface WallMockupStudioProps {
   onAttachMockup: (dataUrl: string, note: string) => void;
 }
 
+const OUTDOOR_CONCRETE_WALL = '/src/assets/images/outdoor_concrete_wall_clean_1797771459049.jpg';
+
 const MOCKUP_UI = {
   hy: {
     heading: 'Պատի նախադիտում',
-    sub: 'Վերբեռնեք ձեր պատի լուսանկարը, տեղադրեք որմնանկար կամ սեփական էսքիզ, կարգավորեք չափսն ու թափանցիկությունը և ուղարկեք պատվերի հետ։',
-    uploadWall: 'Վերբեռնել պատի լուսանկար',
-    uploadArt: 'Վերբեռնել էսքիզ',
+    sub: 'Տեղադրեք ցանկացած նկար կամ որմնանկար մեր բետոնե դրսի պատի վրա (կամ վերբեռնեք ձեր սեփական պատի լուսանկարը), կարգավորեք չափսն ու թափանցիկությունը և ուղարկեք պատվերի հետ։',
+    uploadWall: 'Վերբեռնել իմ պատը',
+    uploadArt: 'Դնել իմ նկարը պատին',
+    wallLabel: 'Պատի տեսակը',
+    concreteWall: 'Բետոնե պատ',
     defaultWall: 'Ստուդիայի պատ',
-    chooseWork: 'Կամ ընտրեք աշխատանք',
+    chooseWork: 'Կամ ընտրեք իմ որմնանկարներից',
     size: 'Չափս',
     opacity: 'Թափանցիկություն',
     angle: 'Թեքություն',
@@ -24,16 +28,23 @@ const MOCKUP_UI = {
     blendMultiply: 'Պատի հյուսվածքով',
     reset: 'Վերակայել',
     download: 'Ներբեռնել PNG',
+    shareBtn: 'Կիսվել նախադիտմամբ',
     attachOrder: 'Կցել պատվերին',
-    dragHint: 'Քաշեք էսքիզը պատի վրա՝ դիրքը փոխելու համար',
+    dragHint: 'Քաշեք նկարը պատի վրա՝ դիրքը փոխելու համար',
     mockupNote: 'Կցված է պատի նախադիտում (Wall Mockup)։',
     sampleTag: 'Որմնանկարի նախադիտում',
+    lightLabel: 'Լուսավորություն',
+    lightDay: 'Ցերեկ',
+    lightSunset: 'Մայրամուտ',
+    lightNight: 'Գիշեր',
   },
   en: {
     heading: 'Wall Mockup Preview',
-    sub: 'Upload a photo of your wall, place a mural or custom sketch, adjust scale and blending to preview it in place, and attach it directly to your order.',
-    uploadWall: 'Upload Wall Photo',
-    uploadArt: 'Upload Custom Sketch',
+    sub: 'Place any image or mural directly on our realistic outdoor concrete wall (or upload a photo of your own wall), adjust scale and blending, and attach it to your order.',
+    uploadWall: 'Upload My Wall',
+    uploadArt: 'Upload Your Image',
+    wallLabel: 'Wall Scene',
+    concreteWall: 'Concrete Wall',
     defaultWall: 'Studio Wall',
     chooseWork: 'Or choose a mural',
     size: 'Scale',
@@ -44,18 +55,25 @@ const MOCKUP_UI = {
     blendMultiply: 'Wall Texture',
     reset: 'Reset',
     download: 'Download PNG',
+    shareBtn: 'Share Preview',
     attachOrder: 'Attach to Order',
-    dragHint: 'Drag the artwork to reposition it on the wall',
+    dragHint: 'Drag the image to reposition it on the wall',
     mockupNote: 'Attached a custom wall mockup preview.',
     sampleTag: 'Mural Preview',
+    lightLabel: 'Lighting',
+    lightDay: 'Day',
+    lightSunset: 'Sunset',
+    lightNight: 'Night',
   },
   ru: {
     heading: 'Примерка на стену',
-    sub: 'Загрузите фото своей стены, разместите мурал или свой эскиз, настройте масштаб и наложение, и прикрепите результат прямо к заявке.',
-    uploadWall: 'Загрузить фото стены',
-    uploadArt: 'Загрузить эскиз',
+    sub: 'Разместите любую свою картинку или мурал прямо на реалистичной уличной бетонной стене (или загрузите фото своей стены), настройте масштаб и наложение и прикрепите к заявке.',
+    uploadWall: 'Загрузить мою стену',
+    uploadArt: 'Поставить своё фото',
+    wallLabel: 'Фон стены',
+    concreteWall: 'Бетонная стена',
     defaultWall: 'Студийная стена',
-    chooseWork: 'Или выберите работу',
+    chooseWork: 'Или выберите мой мурал',
     size: 'Масштаб',
     opacity: 'Прозрачность',
     angle: 'Угол',
@@ -64,10 +82,15 @@ const MOCKUP_UI = {
     blendMultiply: 'С фактурой стены',
     reset: 'Сбросить',
     download: 'Скачать PNG',
+    shareBtn: 'Поделиться превью',
     attachOrder: 'Прикрепить к заявке',
     dragHint: 'Перетаскивайте рисунок, чтобы выбрать место на стене',
     mockupNote: 'Прикреплено превью стены (Wall Mockup).',
     sampleTag: 'Превью мурала',
+    lightLabel: 'Освещение',
+    lightDay: 'День',
+    lightSunset: 'Закат',
+    lightNight: 'Ночь',
   },
 } as const;
 
@@ -154,23 +177,26 @@ export const WallMockupStudio: React.FC<WallMockupStudioProps> = ({ lang, onAtta
   const artInputRef = useRef<HTMLInputElement>(null);
   const dragRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(null);
 
+  const [wallPreset, setWallPreset] = useState<'concrete' | 'studio'>('concrete');
   const [wallUrl, setWallUrl] = useState<string | null>(null);
   const [selectedWorkId, setSelectedWorkId] = useState<number>(WORKS[0].id);
   const [customArtUrl, setCustomArtUrl] = useState<string | null>(null);
   const [artLoadFailed, setArtLoadFailed] = useState(false);
 
-  // Artwork transform relative to stage (%)
+  // Artwork transform relative to stage (%) — open seamless concrete wall
   const [posX, setPosX] = useState(50);
-  const [posY, setPosY] = useState(44);
-  const [scale, setScale] = useState(48); // % of stage width
-  const [opacity, setOpacity] = useState(92);
+  const [posY, setPosY] = useState(49);
+  const [scale, setScale] = useState(46); // % of stage width
+  const [opacity, setOpacity] = useState(94);
   const [angle, setAngle] = useState(0);
   const [blendMode, setBlendMode] = useState<'normal' | 'multiply'>('multiply');
+  const [lighting, setLighting] = useState<'day' | 'sunset' | 'night'>('day');
   const [dragging, setDragging] = useState(false);
   const [exporting, setExporting] = useState(false);
 
   const activeWork = WORKS.find((w) => w.id === selectedWorkId) || WORKS[0];
   const effectiveArtSrc = customArtUrl || activeWork.img;
+  const effectiveWallSrc = wallUrl || (wallPreset === 'concrete' ? OUTDOOR_CONCRETE_WALL : null);
 
   // Cleanup object URLs on change/unmount
   useEffect(() => {
@@ -207,9 +233,9 @@ export const WallMockupStudio: React.FC<WallMockupStudioProps> = ({ lang, onAtta
 
   const handleReset = () => {
     setPosX(50);
-    setPosY(44);
-    setScale(48);
-    setOpacity(92);
+    setPosY(wallPreset === 'concrete' && !wallUrl ? 49 : 44);
+    setScale(46);
+    setOpacity(94);
     setAngle(0);
     setBlendMode('multiply');
   };
@@ -250,10 +276,10 @@ export const WallMockupStudio: React.FC<WallMockupStudioProps> = ({ lang, onAtta
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('canvas_unavailable');
 
-    // 1. Draw wall background
-    if (wallUrl) {
+    // 1. Draw wall background (uploaded photo, concrete fence wall preset, or studio plaster)
+    if (effectiveWallSrc) {
       try {
-        const wallImg = await loadImage(wallUrl);
+        const wallImg = await loadImage(effectiveWallSrc);
         const imgAspect = wallImg.width / wallImg.height;
         const canvasAspect = outW / outH;
         let dw = outW;
@@ -300,6 +326,26 @@ export const WallMockupStudio: React.FC<WallMockupStudioProps> = ({ lang, onAtta
     }
     ctx.restore();
 
+    // 3. Apply lighting mood overlay (Sunset / Night Streetlight)
+    if (lighting === 'sunset') {
+      const sun = ctx.createLinearGradient(0, 0, outW, outH);
+      sun.addColorStop(0, 'rgba(255, 138, 52, 0.34)');
+      sun.addColorStop(0.55, 'rgba(232, 108, 48, 0.16)');
+      sun.addColorStop(1, 'rgba(54, 24, 68, 0.28)');
+      ctx.fillStyle = sun;
+      ctx.fillRect(0, 0, outW, outH);
+    } else if (lighting === 'night') {
+      ctx.fillStyle = 'rgba(7, 15, 36, 0.62)';
+      ctx.fillRect(0, 0, outW, outH);
+      // Warm overhead streetlamp glow cone
+      const lamp = ctx.createRadialGradient(outW * 0.5, outH * 0.08, 12, outW * 0.5, outH * 0.45, outW * 0.48);
+      lamp.addColorStop(0, 'rgba(255, 224, 150, 0.42)');
+      lamp.addColorStop(0.45, 'rgba(245, 192, 92, 0.16)');
+      lamp.addColorStop(1, 'rgba(7, 15, 36, 0)');
+      ctx.fillStyle = lamp;
+      ctx.fillRect(0, 0, outW, outH);
+    }
+
     return format === 'image/jpeg' ? canvas.toDataURL('image/jpeg', 0.84) : canvas.toDataURL('image/png');
   };
 
@@ -311,6 +357,32 @@ export const WallMockupStudio: React.FC<WallMockupStudioProps> = ({ lang, onAtta
       link.href = dataUrl;
       link.download = 'wall-mockup-rafayel-atayan.png';
       link.click();
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const handleShareMockup = async () => {
+    setExporting(true);
+    try {
+      const dataUrl = await renderCompositeDataUrl('image/png');
+      const res = await fetch(dataUrl);
+      const blob = await res.blob();
+      const file = new File([blob], 'wall-mockup-atayanart.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+        await navigator.share({
+          files: [file],
+          title: 'AtayanArt Wall Preview',
+          text: `${t.mockupNote} https://atayanart.com`,
+        });
+      } else {
+        const link = document.createElement('a');
+        link.href = dataUrl;
+        link.download = 'wall-mockup-atayanart.png';
+        link.click();
+      }
+    } catch {
+      // User dismissed share dialog or fallback handled
     } finally {
       setExporting(false);
     }
@@ -333,20 +405,20 @@ export const WallMockupStudio: React.FC<WallMockupStudioProps> = ({ lang, onAtta
   return (
     <section id="mockup" className="scroll-mt-24 py-16 md:py-20 border-t border-[#6fa3e6]/15">
       <div className="mb-10 max-w-2xl">
-        <h2 className="font-[var(--font-display)] text-2xl sm:text-3xl font-semibold tracking-tight text-[#f4f2ed]">
+        <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#f4f2ed]">
           {t.heading}
         </h2>
         <p className="mt-3 text-[15px] text-[#a6b0c3] leading-relaxed">{t.sub}</p>
       </div>
 
-      <div className="rounded-2xl border border-[#6fa3e6]/22 bg-[#0d172a]/90 p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-[1.45fr_0.85fr] gap-6 items-start shadow-[0_20px_50px_-25px_rgba(0,0,0,0.75)]">
+      <div className="luminous-card rounded-2xl border border-[#6fa3e6]/24 bg-[#0d172a]/90 p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-[1.45fr_0.85fr] gap-6 items-start">
         {/* Interactive Wall Stage */}
         <div className="space-y-3">
           <div
             ref={stageRef}
-            className="relative w-full aspect-[16/10] rounded-xl overflow-hidden border border-white/[0.12] bg-[#b8b0a1] select-none touch-none"
+            className="relative w-full aspect-[16/10] rounded-xl overflow-hidden border border-[#6fa3e6]/25 bg-[#b8b0a1] select-none touch-none"
             style={
-              wallUrl
+              effectiveWallSrc
                 ? undefined
                 : {
                     backgroundImage:
@@ -354,10 +426,10 @@ export const WallMockupStudio: React.FC<WallMockupStudioProps> = ({ lang, onAtta
                   }
             }
           >
-            {wallUrl ? (
+            {effectiveWallSrc ? (
               <img
-                src={wallUrl}
-                alt="Uploaded wall"
+                src={effectiveWallSrc}
+                alt={wallUrl ? 'Uploaded wall' : 'Outdoor concrete wall'}
                 className="absolute inset-0 w-full h-full object-cover pointer-events-none"
               />
             ) : (
@@ -405,45 +477,81 @@ export const WallMockupStudio: React.FC<WallMockupStudioProps> = ({ lang, onAtta
                 </div>
               )}
             </div>
+
+            {/* Live Lighting Mood Overlay (Sunset / Night Streetlight) */}
+            {lighting === 'sunset' && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 z-20 transition-opacity duration-300"
+                style={{
+                  background:
+                    'linear-gradient(135deg, rgba(255,138,52,0.34) 0%, rgba(232,108,48,0.16) 55%, rgba(54,24,68,0.28) 100%)',
+                }}
+              />
+            )}
+            {lighting === 'night' && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 z-20 transition-opacity duration-300"
+                style={{
+                  background:
+                    'radial-gradient(ellipse 52% 62% at 50% 8%, rgba(255,224,150,0.4) 0%, rgba(245,192,92,0.12) 45%, rgba(7,15,36,0.68) 100%)',
+                }}
+              />
+            )}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#858179]">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#a6b0c3]">
             <span>{t.dragHint}</span>
-            {wallUrl && (
+            <div className="inline-flex items-center gap-1 p-0.5 rounded-lg bg-[#080f1e] border border-[#6fa3e6]/20">
               <button
                 type="button"
                 onClick={() => {
-                  URL.revokeObjectURL(wallUrl);
-                  setWallUrl(null);
+                  if (wallUrl) {
+                    URL.revokeObjectURL(wallUrl);
+                    setWallUrl(null);
+                  }
+                  setWallPreset('concrete');
+                  setPosX(50);
+                  setPosY(49);
+                  setScale(46);
                 }}
-                className="text-[#d9a13b] hover:text-[#e9bf6c]"
+                className={`px-2.5 py-1 rounded-md font-medium transition-colors whitespace-nowrap ${
+                  !wallUrl && wallPreset === 'concrete'
+                    ? 'bg-[#d9a13b] text-[#070b14]'
+                    : 'text-[#a6b0c3] hover:text-[#f4f2ed]'
+                }`}
+              >
+                {t.concreteWall}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (wallUrl) {
+                    URL.revokeObjectURL(wallUrl);
+                    setWallUrl(null);
+                  }
+                  setWallPreset('studio');
+                  setPosX(50);
+                  setPosY(44);
+                  setScale(46);
+                }}
+                className={`px-2.5 py-1 rounded-md font-medium transition-colors whitespace-nowrap ${
+                  !wallUrl && wallPreset === 'studio'
+                    ? 'bg-[#2d62b5] text-[#f4f2ed]'
+                    : 'text-[#a6b0c3] hover:text-[#f4f2ed]'
+                }`}
               >
                 {t.defaultWall}
               </button>
-            )}
+            </div>
           </div>
         </div>
 
         {/* Controls Panel */}
         <div className="flex flex-col gap-5">
-          {/* Upload Buttons */}
+          {/* Upload Buttons — prominently encourage uploading any image onto the concrete wall */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-2.5">
-            <input
-              ref={wallInputRef}
-              type="file"
-              accept="image/*"
-              onChange={handleWallUpload}
-              className="hidden"
-            />
-            <button
-              type="button"
-              onClick={() => wallInputRef.current?.click()}
-              className="inline-flex items-center justify-center gap-2 h-10 px-3.5 rounded-lg bg-[#d9a13b] text-[#0b0b0d] text-xs font-semibold hover:bg-[#e9bf6c] transition-colors whitespace-nowrap"
-            >
-              <Upload className="w-3.5 h-3.5 shrink-0" />
-              {t.uploadWall}
-            </button>
-
             <input
               ref={artInputRef}
               type="file"
@@ -454,10 +562,26 @@ export const WallMockupStudio: React.FC<WallMockupStudioProps> = ({ lang, onAtta
             <button
               type="button"
               onClick={() => artInputRef.current?.click()}
-              className="inline-flex items-center justify-center gap-2 h-10 px-3.5 rounded-lg border border-white/[0.14] text-xs font-medium text-[#f3f1ec] hover:border-[#d9a13b]/55 transition-colors whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-2 min-h-10 py-2 px-3 rounded-lg bg-[#d9a13b] text-[#070b14] text-xs font-semibold text-center leading-tight hover:bg-[#ecc474] transition-colors shadow-[0_8px_20px_-8px_rgba(217,161,59,0.55)]"
             >
               <ImagePlus className="w-3.5 h-3.5 shrink-0" />
-              {t.uploadArt}
+              <span>{t.uploadArt}</span>
+            </button>
+
+            <input
+              ref={wallInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleWallUpload}
+              className="hidden"
+            />
+            <button
+              type="button"
+              onClick={() => wallInputRef.current?.click()}
+              className="inline-flex items-center justify-center gap-2 min-h-10 py-2 px-3 rounded-lg border border-[#6fa3e6]/35 bg-[#112240]/60 text-xs font-medium text-[#f4f2ed] text-center leading-tight hover:border-[#d9a13b]/60 transition-colors"
+            >
+              <Upload className="w-3.5 h-3.5 shrink-0" />
+              <span>{t.uploadWall}</span>
             </button>
           </div>
 
@@ -539,9 +663,38 @@ export const WallMockupStudio: React.FC<WallMockupStudioProps> = ({ lang, onAtta
             </label>
           </div>
 
+          {/* Lighting Mood Selector (Day / Sunset / Night) */}
+          <div className="flex items-center justify-between gap-2 text-xs">
+            <span className="text-[#a6b0c3]">{t.lightLabel}</span>
+            <div className="inline-flex p-0.5 rounded-lg bg-[#080f1e] border border-[#6fa3e6]/22">
+              {(['day', 'sunset', 'night'] as const).map((mood) => {
+                const label =
+                  mood === 'day' ? t.lightDay : mood === 'sunset' ? t.lightSunset : t.lightNight;
+                return (
+                  <button
+                    key={mood}
+                    type="button"
+                    onClick={() => setLighting(mood)}
+                    className={`px-2.5 py-1 rounded-md font-medium transition-colors whitespace-nowrap ${
+                      lighting === mood
+                        ? mood === 'sunset'
+                          ? 'bg-[#e07a38]/20 border border-[#e07a38]/45 text-[#ffbe94]'
+                          : mood === 'night'
+                          ? 'bg-[#2d62b5]/25 border border-[#6fa3e6]/45 text-[#b8d5ff]'
+                          : 'bg-[#d9a13b] text-[#070b14]'
+                        : 'border border-transparent text-[#a6b0c3] hover:text-[#f4f2ed]'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           {/* Blend Mode */}
           <div className="flex items-center justify-between gap-2 text-xs">
-            <span className="text-[#a6a29a]">{t.blend}</span>
+            <span className="text-[#a6b0c3]">{t.blend}</span>
             <div className="inline-flex p-0.5 rounded-lg bg-[#0b0b0d] border border-white/[0.1]">
               <button
                 type="button"
@@ -592,13 +745,22 @@ export const WallMockupStudio: React.FC<WallMockupStudioProps> = ({ lang, onAtta
               </button>
               <button
                 type="button"
-                onClick={handleReset}
-                className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg border border-white/[0.12] text-xs font-medium text-[#a6a29a] hover:text-[#f3f1ec] hover:border-white/25 transition-colors whitespace-nowrap"
+                disabled={exporting}
+                onClick={handleShareMockup}
+                className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg border border-[#6fa3e6]/30 text-xs font-medium text-[#ecc474] hover:border-[#d9a13b]/60 transition-colors whitespace-nowrap"
               >
-                <RotateCcw className="w-3.5 h-3.5" />
-                {t.reset}
+                <Share2 className="w-3.5 h-3.5" />
+                {t.shareBtn}
               </button>
             </div>
+            <button
+              type="button"
+              onClick={handleReset}
+              className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg border border-white/[0.12] text-xs font-medium text-[#a6a29a] hover:text-[#f3f1ec] hover:border-white/25 transition-colors whitespace-nowrap"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              {t.reset}
+            </button>
           </div>
         </div>
       </div>

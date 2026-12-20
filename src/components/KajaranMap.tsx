@@ -34,6 +34,21 @@ interface KajaranMapProps {
 const VIEW_PITCH = 56;
 const VIEW_BEARING = -18;
 const STYLE_3D = 'https://tiles.openfreemap.org/styles/liberty';
+const STYLE_FALLBACK_STREET: maplibregl.StyleSpecification = {
+  version: 8,
+  sources: {
+    street: {
+      type: 'raster',
+      tiles: [
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+      ],
+      tileSize: 256,
+      maxzoom: 19,
+      attribution: 'Tiles © Esri',
+    },
+  },
+  layers: [{ id: 'street', type: 'raster', source: 'street' }],
+};
 const STYLE_SAT: maplibregl.StyleSpecification = {
   version: 8,
   sources: {
@@ -465,6 +480,8 @@ export const KajaranMap: React.FC<KajaranMapProps> = ({
     );
   };
 
+  const usingFallbackRef = useRef(false);
+
   const switchBaseMode = (mode: BaseMode) => {
     const map = mapRef.current;
     const prevWasSat = baseModeRef.current === 'sat';
@@ -473,7 +490,9 @@ export const KajaranMap: React.FC<KajaranMapProps> = ({
     setBaseMode(mode);
     if (!map) return;
     if (prevWasSat !== nextIsSat) {
-      map.setStyle(nextIsSat ? STYLE_SAT : STYLE_3D);
+      map.setStyle(
+        nextIsSat ? STYLE_SAT : usingFallbackRef.current ? STYLE_FALLBACK_STREET : STYLE_3D
+      );
     }
   };
 
@@ -508,8 +527,31 @@ export const KajaranMap: React.FC<KajaranMapProps> = ({
       map.addControl(new maplibregl.NavigationControl({ showCompass: false, showZoom: true }), 'top-right');
       map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
 
+      let styleLoaded = false;
+      const activateFallback = () => {
+        if (usingFallbackRef.current || baseModeRef.current === 'sat') return;
+        usingFallbackRef.current = true;
+        try {
+          map.setStyle(STYLE_FALLBACK_STREET);
+        } catch {
+          setMapError(true);
+        }
+      };
+
+      const fallbackTimer = window.setTimeout(() => {
+        if (!styleLoaded) activateFallback();
+      }, 4500);
+
+      map.on('error', () => {
+        if (!styleLoaded) activateFallback();
+      });
+
       map.on('style.load', () => {
-        add3DBuildings(map);
+        styleLoaded = true;
+        window.clearTimeout(fallbackTimer);
+        if (!usingFallbackRef.current && baseModeRef.current !== 'sat') {
+          add3DBuildings(map);
+        }
         ensureRouteLayers(map);
         if (routeGeoJsonRef.current) {
           const src = map.getSource('mural-route') as maplibregl.GeoJSONSource | undefined;
@@ -579,8 +621,13 @@ export const KajaranMap: React.FC<KajaranMapProps> = ({
 
       const onResize = () => map.resize();
       window.addEventListener('resize', onResize);
+      const r1 = window.setTimeout(() => map.resize(), 180);
+      const r2 = window.setTimeout(() => map.resize(), 700);
 
       return () => {
+        window.clearTimeout(fallbackTimer);
+        window.clearTimeout(r1);
+        window.clearTimeout(r2);
         window.removeEventListener('resize', onResize);
         map.remove();
         mapRef.current = null;
@@ -646,7 +693,7 @@ export const KajaranMap: React.FC<KajaranMapProps> = ({
     <section id="map" className="scroll-mt-24 py-16 md:py-20 border-t border-white/[0.07]">
       <div className="mb-8 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div className="max-w-2xl">
-          <h2 className="font-[var(--font-display)] text-2xl sm:text-3xl font-semibold tracking-tight text-[#f3f1ec]">
+          <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#f4f2ed]">
             {t.mapHeading}
           </h2>
           <p className="mt-3 text-[15px] text-[#a6a29a] leading-relaxed">{t.mapSub}</p>
@@ -671,7 +718,7 @@ export const KajaranMap: React.FC<KajaranMapProps> = ({
         </div>
       </div>
 
-      <div className="rounded-2xl border border-white/[0.09] bg-[#121216]/90 p-4 sm:p-5 space-y-4">
+      <div className="luminous-card !overflow-visible rounded-2xl border border-[#6fa3e6]/24 bg-[#0d172a]/90 p-4 sm:p-5 space-y-4">
         {/* Clean Toolbar: Search + Route + Layer Controls */}
         <div className="flex flex-col md:flex-row md:items-center gap-3">
           <div className="relative flex-1 min-w-[200px]">
@@ -699,7 +746,7 @@ export const KajaranMap: React.FC<KajaranMapProps> = ({
               </button>
             )}
             {searchOpen && (
-              <div className="absolute left-0 right-0 top-[calc(100%+6px)] z-30 max-h-60 overflow-y-auto rounded-lg bg-[#111115] border border-white/[0.12] shadow-2xl">
+              <div className="absolute left-0 right-0 top-[calc(100%+6px)] z-30 max-h-60 overflow-y-auto rounded-lg bg-[#0d172a] border border-[#6fa3e6]/25 shadow-2xl">
                 {searchMatches.length === 0 ? (
                   <div className="px-4 py-3 text-xs text-[#a6a29a]">{t.noSpotsFound}</div>
                 ) : (
@@ -866,11 +913,11 @@ export const KajaranMap: React.FC<KajaranMapProps> = ({
         {/* Map Canvas & Artwork Preview Split */}
         <div className="grid grid-cols-1 lg:grid-cols-[1.55fr_0.85fr] gap-4 items-stretch">
           <div
-            className={`relative w-full min-h-[420px] lg:min-h-[500px] rounded-xl overflow-hidden border border-white/[0.1] bg-[#0e0e12] ${
+            className={`relative w-full h-[440px] lg:h-[520px] rounded-xl overflow-hidden border border-[#6fa3e6]/22 bg-[#0b1322] ${
               baseMode === 'dark' ? 'map-dark' : ''
             }`}
           >
-            <div ref={mapContainerRef} className="absolute inset-0 w-full h-full" />
+            <div ref={mapContainerRef} className="w-full h-full" />
 
             {mapError && (
               <div className="absolute inset-0 flex items-center justify-center p-6 text-center text-sm text-[#a6a29a] bg-[#0e0e12]">
@@ -880,7 +927,7 @@ export const KajaranMap: React.FC<KajaranMapProps> = ({
 
             {/* Clean top-left style switcher only — zero arrows/banners/hints */}
             {!mapError && (
-              <div className="absolute top-3 left-3 z-10 inline-flex items-center gap-0.5 p-1 rounded-lg bg-[#0b0b0d]/90 backdrop-blur-sm border border-white/[0.12]">
+              <div className="arch-keep-light absolute top-3 left-3 z-10 inline-flex items-center gap-0.5 p-1 rounded-lg bg-[#0b0b0d]/90 backdrop-blur-sm border border-white/[0.12]">
                 {(['dark', 'light', 'sat'] as BaseMode[]).map((m) => (
                   <button
                     key={m}
@@ -908,8 +955,8 @@ export const KajaranMap: React.FC<KajaranMapProps> = ({
           </div>
 
           {/* Side Preview Card */}
-          <div className="flex flex-col rounded-xl overflow-hidden border border-white/[0.09] bg-[#16161b]">
-            <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0e0e12]">
+          <div className="flex flex-col rounded-xl overflow-hidden border border-[#6fa3e6]/20 bg-[#0d172a]">
+            <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#080f1d] arch-keep-light">
               <ArtworkImage
                 src={previewData.img}
                 alt={previewData.title}

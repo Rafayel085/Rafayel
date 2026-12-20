@@ -162,7 +162,7 @@ export const QrPlaqueGenerator: React.FC<{ lang: Lang }> = ({ lang }) => {
   return (
     <section id="qr-plaque" className="scroll-mt-24 py-16 md:py-20 border-t border-[#6fa3e6]/15">
       <div className="mb-10 max-w-2xl">
-        <h2 className="font-[var(--font-display)] text-2xl sm:text-3xl font-semibold tracking-tight text-[#f4f2ed]">
+        <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#f4f2ed]">
           {t.heading}
         </h2>
         <p className="mt-3 text-[15px] text-[#a6b0c3] leading-relaxed">{t.sub}</p>

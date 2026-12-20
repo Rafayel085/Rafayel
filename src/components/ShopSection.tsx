@@ -3,6 +3,7 @@ import { ShoppingBag } from 'lucide-react';
 import { collection, getDocs, limit, orderBy, query } from 'firebase/firestore';
 import { Lang } from '../data/portfolioData';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
+import { Currency, formatMoney } from '../lib/currency';
 import { ArtworkImage } from './ArtworkImage';
 
 export interface ShopItemData {
@@ -94,41 +95,42 @@ const BASELINE_ITEMS: Record<Lang, ShopItemData[]> = {
 
 const COPY = {
   hy: {
-    heading: 'Պատրաստի կտավներ և պրինտներ',
-    sub: 'Ձեռք բերեք առկա օրիգինալ աշխատանքներ կամ ստորագրված տպագիր օրինակներ՝ առաքմամբ ամբողջ Հայաստանում։',
+    heading: 'Թղթի վրա գործեր և պրինտներ',
+    sub: 'Ձեռք բերեք թղթի վրա ստեղծված օրիգինալ գրաֆիկական աշխատանքներ (սև մատիտ, stippling) կամ ստորագրված տպագիր օրինակներ՝ առաքմամբ ամբողջ Հայաստանում։ Կտավի վրա դեռ չեմ նկարում՝ աշխատում եմ պատերի և թղթի վրա։',
     buyBtn: 'Պատվիրել / Գնել',
-    kind: { original: 'Օրիգինալ', print: 'Ստորագրված պրինտ' },
+    kind: { original: 'Օրիգինալ (թղթի վրա)', print: 'Ստորագրված պրինտ' },
     avail: { available: 'Առկա է', reserved: 'Ամրագրված է', sold: 'Վաճառված է' },
-    preset: (title: string, price: number) =>
-      `Ցանկանում եմ ձեռք բերել «${title}» (${price.toLocaleString()} ֏)։ `,
+    preset: (title: string, priceLabel: string) =>
+      `Ցանկանում եմ ձեռք բերել «${title}» (${priceLabel})։ `,
   },
   en: {
-    heading: 'Available Originals & Prints',
-    sub: 'Collect ready-to-ship original drawings or limited hand-signed fine-art prints with delivery across Armenia.',
+    heading: 'Works on Paper & Prints',
+    sub: 'Collect ready-to-ship original drawings on paper (graphite & stippling) or limited hand-signed fine-art prints with delivery across Armenia. I work on walls and paper — not canvas yet.',
     buyBtn: 'Inquire to Buy',
-    kind: { original: 'Original', print: 'Signed Print' },
+    kind: { original: 'Original on Paper', print: 'Signed Print' },
     avail: { available: 'Available', reserved: 'Reserved', sold: 'Sold' },
-    preset: (title: string, price: number) =>
-      `I would like to purchase "${title}" (${price.toLocaleString()} ֏). `,
+    preset: (title: string, priceLabel: string) =>
+      `I would like to purchase "${title}" (${priceLabel}). `,
   },
   ru: {
-    heading: 'Готовые работы и принты',
-    sub: 'Приобретите доступные оригиналы или лимитированные подписные принты с доставкой по всей Армении.',
+    heading: 'Работы на бумаге и принты',
+    sub: 'Приобретите оригинальные рисунки на бумаге (карандаш, stippling) или лимитированные подписные принты с доставкой по всей Армении. На холсте пока не пишу — работаю на стенах и бумаге.',
     buyBtn: 'Купить / Заказать',
-    kind: { original: 'Оригинал', print: 'Подписной принт' },
+    kind: { original: 'Оригинал на бумаге', print: 'Подписной принт' },
     avail: { available: 'В наличии', reserved: 'В резерве', sold: 'Продано' },
-    preset: (title: string, price: number) =>
-      `Хочу приобрести работу «${title}» (${price.toLocaleString()} ֏). `,
+    preset: (title: string, priceLabel: string) =>
+      `Хочу приобрести работу «${title}» (${priceLabel}). `,
   },
 } as const;
 
 interface ShopSectionProps {
   lang: Lang;
+  currency: Currency;
   onOrderItem: (type: string, text: string) => void;
   refreshToken: number;
 }
 
-export const ShopSection: React.FC<ShopSectionProps> = ({ lang, onOrderItem, refreshToken }) => {
+export const ShopSection: React.FC<ShopSectionProps> = ({ lang, currency, onOrderItem, refreshToken }) => {
   const t = COPY[lang];
   const [items, setItems] = useState<ShopItemData[]>(BASELINE_ITEMS[lang]);
 
@@ -163,7 +165,7 @@ export const ShopSection: React.FC<ShopSectionProps> = ({ lang, onOrderItem, ref
   return (
     <section id="shop" className="scroll-mt-24 py-16 md:py-20 border-t border-[#6fa3e6]/15">
       <div className="mb-10 max-w-2xl">
-        <h2 className="font-[var(--font-display)] text-2xl sm:text-3xl font-semibold tracking-tight text-[#f4f2ed]">
+        <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#f4f2ed]">
           {t.heading}
         </h2>
         <p className="mt-3 text-[15px] text-[#a6b0c3] leading-relaxed">{t.sub}</p>
@@ -187,7 +189,7 @@ export const ShopSection: React.FC<ShopSectionProps> = ({ lang, onOrderItem, ref
                   variant={item.kind === 'original' ? 'drawing' : 'mural'}
                 />
                 <span
-                  className={`absolute top-3 right-3 px-2.5 py-1 rounded-md text-[11px] font-semibold backdrop-blur-sm ${
+                  className={`arch-keep-light absolute top-3 right-3 px-2.5 py-1 rounded-md text-[11px] font-semibold backdrop-blur-sm ${
                     sold
                       ? 'bg-black/75 text-red-300'
                       : item.availability === 'reserved'
@@ -210,13 +212,25 @@ export const ShopSection: React.FC<ShopSectionProps> = ({ lang, onOrderItem, ref
                   <p className="text-xs text-[#a6b0c3] leading-relaxed mt-1">{item.description}</p>
                 )}
                 <div className="mt-auto pt-4 flex items-center justify-between gap-3 border-t border-[#6fa3e6]/14">
-                  <span className="text-base font-semibold text-[#ecc474] tabular-nums">
-                    {item.priceAmd.toLocaleString()} ֏
-                  </span>
+                  <div>
+                    <span className="text-base font-semibold text-[#ecc474] tabular-nums block">
+                      {formatMoney(item.priceAmd, currency)}
+                    </span>
+                    {currency !== 'AMD' && (
+                      <span className="text-[10px] text-[#8f9cb5] tabular-nums">
+                        ≈ {item.priceAmd.toLocaleString()} ֏
+                      </span>
+                    )}
+                  </div>
                   <button
                     type="button"
                     disabled={sold}
-                    onClick={() => onOrderItem('general', t.preset(item.title, item.priceAmd))}
+                    onClick={() => {
+                      const label = formatMoney(item.priceAmd, currency);
+                      const full =
+                        currency !== 'AMD' ? `${label} / ${item.priceAmd.toLocaleString()} ֏` : label;
+                      onOrderItem('general', t.preset(item.title, full));
+                    }}
                     className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-[#d9a13b] text-[#070b14] text-xs font-semibold hover:bg-[#ecc474] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                   >
                     <ShoppingBag className="w-3.5 h-3.5" />

@@ -25,7 +25,7 @@ export class ErrorBoundary extends React.Component<
     if (this.state.hasError) {
       return (
         <div className="min-h-screen flex flex-col items-center justify-center p-6 text-center bg-[#070b14] text-[#f4f2ed]">
-          <p className="font-[var(--font-display)] text-xl text-[#ecc474] mb-3">
+          <p className="font-display text-xl text-[#ecc474] mb-3">
             Something went wrong
           </p>
           <p className="text-sm text-[#a6b0c3] mb-5 max-w-md">

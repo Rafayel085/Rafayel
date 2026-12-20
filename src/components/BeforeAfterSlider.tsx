@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { MoveHorizontal } from 'lucide-react';
+import { Download, MoveHorizontal } from 'lucide-react';
 import { Lang } from '../data/portfolioData';
 import { ArtworkImage } from './ArtworkImage';
 
@@ -67,9 +67,131 @@ export const BeforeAfterSlider: React.FC<BeforeAfterSliderProps> = ({
   const wrapRef = useRef<HTMLDivElement>(null);
   const [sceneIdx, setSceneIdx] = useState(0);
   const [value, setValue] = useState(50);
+  const [exporting, setExporting] = useState(false);
   const draggingRef = useRef(false);
 
   const activeScene = SCENES[sceneIdx];
+
+  const loadImg = (src: string): Promise<HTMLImageElement> =>
+    new Promise((resolve, reject) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error('load_error'));
+      img.src = src;
+    });
+
+  const handleDownloadCollage = async () => {
+    if (exporting) return;
+    setExporting(true);
+    try {
+      const w = 1080;
+      const h = 1920;
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      ctx.fillStyle = '#060c1a';
+      ctx.fillRect(0, 0, w, h);
+
+      const drawCover = (
+        img: HTMLImageElement | null,
+        y: number,
+        boxH: number,
+        fallbackLabel: string,
+        fallbackBg: string
+      ) => {
+        if (img) {
+          const aspect = img.width / img.height;
+          const boxAspect = w / boxH;
+          let dw = w;
+          let dh = boxH;
+          let dx = 0;
+          let dy = y;
+          if (aspect > boxAspect) {
+            dw = boxH * aspect;
+            dx = (w - dw) / 2;
+          } else {
+            dh = w / aspect;
+            dy = y + (boxH - dh) / 2;
+          }
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(0, y, w, boxH);
+          ctx.clip();
+          ctx.drawImage(img, dx, dy, dw, dh);
+          ctx.restore();
+        } else {
+          ctx.fillStyle = fallbackBg;
+          ctx.fillRect(0, y, w, boxH);
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#ecc474';
+          ctx.font = '700 44px "Noto Sans Armenian", "Cinzel", serif';
+          ctx.fillText(fallbackLabel, w / 2, y + boxH / 2);
+        }
+      };
+
+      const beforeImg = await loadImg(activeScene.beforeSrc).catch(() => null);
+      const afterImg = await loadImg(activeScene.afterSrc).catch(() =>
+        activeScene.afterFallback ? loadImg(activeScene.afterFallback).catch(() => null) : null
+      );
+
+      // Header bar
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#f6e0a9';
+      ctx.font = '700 42px "Cinzel Decorative", "Cinzel", Georgia, serif';
+      ctx.fillText('RAFAYEL ATAYAN', w / 2, 108);
+      ctx.fillStyle = '#84b4f2';
+      ctx.font = '600 22px "Noto Sans Armenian", "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(activeScene.label[lang], w / 2, 152);
+
+      // Before top half & After bottom half
+      const panelH = 770;
+      const topY = 190;
+      const botY = topY + panelH + 16;
+
+      drawCover(beforeImg, topY, panelH, beforeLabel, '#192233');
+      drawCover(afterImg, botY, panelH, afterLabel, '#102446');
+
+      // Labels sized dynamically to fit Armenian / Russian / English strings cleanly
+      ctx.textAlign = 'left';
+      ctx.font = '700 28px "Noto Sans Armenian", "Plus Jakarta Sans", sans-serif';
+      const beforeW = Math.min(w - 72, Math.max(180, ctx.measureText(beforeLabel).width + 48));
+      ctx.fillStyle = 'rgba(7,11,20,0.84)';
+      ctx.fillRect(36, topY + 32, beforeW, 62);
+      ctx.fillStyle = '#f4f2ed';
+      ctx.fillText(beforeLabel, 58, topY + 73, beforeW - 40);
+
+      const afterW = Math.min(w - 72, Math.max(180, ctx.measureText(afterLabel).width + 48));
+      ctx.fillStyle = 'rgba(7,11,20,0.86)';
+      ctx.fillRect(36, botY + 32, afterW, 62);
+      ctx.fillStyle = '#ecc474';
+      ctx.fillText(afterLabel, 58, botY + 73, afterW - 40);
+
+      // Gold center divider
+      const g = ctx.createLinearGradient(0, 0, w, 0);
+      g.addColorStop(0, '#6fa3e6');
+      g.addColorStop(0.5, '#f3d88e');
+      g.addColorStop(1, '#6fa3e6');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, topY + panelH, w, 16);
+
+      // Footer
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#d9a13b';
+      ctx.font = '600 30px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('atayanart.com', w / 2, 1838);
+
+      const link = document.createElement('a');
+      link.href = canvas.toDataURL('image/png');
+      link.download = `before-after-${activeScene.id}-9x16.png`;
+      link.click();
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const updateFromClientX = (clientX: number) => {
     const el = wrapRef.current;
@@ -113,7 +235,7 @@ export const BeforeAfterSlider: React.FC<BeforeAfterSliderProps> = ({
     <section id="beforeAfter" className="scroll-mt-24 py-16 md:py-20 border-t border-[#6fa3e6]/15">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
         <div className="max-w-2xl">
-          <h2 className="font-[var(--font-display)] text-2xl sm:text-3xl font-semibold tracking-tight text-[#f4f2ed]">
+          <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#f4f2ed]">
             {heading}
           </h2>
           <p className="mt-3 text-[15px] text-[#a6b0c3] leading-relaxed">{sub}</p>
@@ -183,10 +305,10 @@ export const BeforeAfterSlider: React.FC<BeforeAfterSliderProps> = ({
           />
         </div>
 
-        <span className="pointer-events-none absolute top-4 left-4 text-xs font-medium tracking-wide text-[#f4f2ed] bg-[#08101f]/85 backdrop-blur-sm px-3 py-1 rounded-md border border-[#6fa3e6]/25">
+        <span className="arch-keep-light pointer-events-none absolute top-4 left-4 text-xs font-medium tracking-wide text-[#f4f2ed] bg-[#08101f]/85 backdrop-blur-sm px-3 py-1 rounded-md border border-[#6fa3e6]/25">
           {beforeLabel}
         </span>
-        <span className="pointer-events-none absolute top-4 right-4 text-xs font-medium tracking-wide text-[#ecc474] bg-[#08101f]/85 backdrop-blur-sm px-3 py-1 rounded-md border border-[#d9a13b]/40">
+        <span className="arch-keep-light pointer-events-none absolute top-4 right-4 text-xs font-medium tracking-wide text-[#ecc474] bg-[#08101f]/85 backdrop-blur-sm px-3 py-1 rounded-md border border-[#d9a13b]/40">
           {afterLabel}
         </span>
 
@@ -194,15 +316,36 @@ export const BeforeAfterSlider: React.FC<BeforeAfterSliderProps> = ({
           className="pointer-events-none absolute top-0 bottom-0 w-px bg-gradient-to-b from-[#ecc474] via-[#d9a13b] to-[#6fa3e6] shadow-[0_0_12px_rgba(217,161,59,0.7)]"
           style={{ left: `${value}%` }}
         >
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#d9a13b] text-[#070b14] flex items-center justify-center shadow-lg border border-[#f6dfa6]/50">
+          <div className="arch-keep-light absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-gradient-to-br from-[#d9a13b]/55 to-[#2d62b5]/65 backdrop-blur-md text-[#fff8eb] flex items-center justify-center shadow-[-4px_0_18px_rgba(217,161,59,0.45),4px_0_18px_rgba(45,108,210,0.48),inset_0_1px_0_rgba(255,244,212,0.45)] border border-[#ecc474]/65 border-r-[#6fa3e6]/65">
             <MoveHorizontal className="w-5 h-5" />
           </div>
         </div>
       </div>
 
-      <p className="mt-4 text-center text-xs text-[#a6b0c3] max-w-2xl mx-auto">
-        {activeScene.caption[lang]}
-      </p>
+      <div className="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3 max-w-4xl mx-auto">
+        <p className="text-xs text-[#a6b0c3] text-center sm:text-left">
+          {activeScene.caption[lang]}
+        </p>
+        <button
+          type="button"
+          disabled={exporting}
+          onClick={handleDownloadCollage}
+          className="inline-flex items-center gap-2 h-9 px-4 rounded-lg border border-[#d9a13b]/45 bg-[#0d172a] text-xs font-medium text-[#ecc474] hover:bg-[#d9a13b] hover:text-[#070b14] disabled:opacity-55 transition-colors whitespace-nowrap shrink-0"
+        >
+          <Download className="w-3.5 h-3.5" />
+          {lang === 'hy'
+            ? exporting
+              ? 'Ստեղծվում է…'
+              : 'Ներբեռնել 9:16 կոլաժ'
+            : lang === 'ru'
+            ? exporting
+              ? 'Создание…'
+              : 'Скачать коллаж 9:16'
+            : exporting
+            ? 'Creating…'
+            : 'Download 9:16 Collage'}
+        </button>
+      </div>
     </section>
   );
 };

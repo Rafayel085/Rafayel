@@ -105,7 +105,7 @@ export const ProcessReelsGallery: React.FC<ProcessReelsGalleryProps> = ({
     <div className="mt-10 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h3 className="font-[var(--font-display)] text-xl sm:text-2xl font-semibold text-[#f4f2ed]">
+          <h3 className="font-display text-xl sm:text-2xl font-semibold text-[#f4f2ed]">
             {copy.title}
           </h3>
           <p className="mt-1.5 text-sm text-[#a6b0c3] max-w-2xl">{copy.sub}</p>
@@ -185,7 +185,7 @@ export const ProcessReelsGallery: React.FC<ProcessReelsGalleryProps> = ({
               <div className="relative z-10 w-14 h-14 rounded-full border border-[#ecc474]/45 bg-[#08101f]/75 flex items-center justify-center group-hover:scale-105 group-hover:border-[#ecc474] transition-transform">
                 <Play className="w-5 h-5 text-[#ecc474] ml-0.5" />
               </div>
-              <p className="relative z-10 mt-4 font-[var(--font-display)] text-lg tracking-wider text-[#f4f2ed]/90">
+              <p className="relative z-10 mt-4 font-display text-lg tracking-wider text-[#f4f2ed]/90">
                 REEL {card.num}
               </p>
               <span className="relative z-10 mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-[#7fb0f0]">

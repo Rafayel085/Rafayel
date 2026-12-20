@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { BrandMark } from './BrandMark';
 
 interface ArtworkImageProps {
@@ -28,6 +28,10 @@ export const ArtworkImage: React.FC<ArtworkImageProps> = ({
   fallbackSrc,
 }) => {
   const [stage, setStage] = useState<'primary' | 'fallback' | 'placeholder'>('primary');
+
+  useEffect(() => {
+    setStage('primary');
+  }, [src, fallbackSrc]);
 
   if (stage === 'placeholder') {
     return (

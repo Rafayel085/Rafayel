@@ -5,6 +5,7 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDoc,
   getDocs,
   limit,
   orderBy,
@@ -25,7 +26,9 @@ import {
   sanitizeId,
 } from '../lib/firebase';
 
-type Tab = 'orders' | 'artworks' | 'bookings' | 'reviews' | 'shop' | 'press';
+import { DEFAULT_SITE_SETTINGS, QueueTone } from '../lib/promoAndVcard';
+
+type Tab = 'orders' | 'artworks' | 'bookings' | 'reviews' | 'shop' | 'press' | 'settings';
 
 interface AdminPanelProps {
   open: boolean;
@@ -49,6 +52,7 @@ const ADMIN_COPY = {
       reviews: 'Կարծիքներ',
       shop: 'Խանութ',
       press: 'Մամուլ',
+      settings: 'Հերթ և կոդ',
     },
     add: 'Ավելացնել',
     delete: 'Ջնջել',
@@ -69,6 +73,7 @@ const ADMIN_COPY = {
       reviews: 'Reviews',
       shop: 'Shop',
       press: 'Press',
+      settings: 'Queue & Promo',
     },
     add: 'Add',
     delete: 'Delete',
@@ -89,6 +94,7 @@ const ADMIN_COPY = {
       reviews: 'Отзывы',
       shop: 'Магазин',
       press: 'Пресса',
+      settings: 'Очередь и код',
     },
     add: 'Добавить',
     delete: 'Удалить',
@@ -117,6 +123,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const [reviews, setReviews] = useState<Array<Record<string, any>>>([]);
   const [shopItems, setShopItems] = useState<Array<Record<string, any>>>([]);
   const [pressItems, setPressItems] = useState<Array<Record<string, any>>>([]);
+  const [subscribers, setSubscribers] = useState<Array<Record<string, any>>>([]);
+
+  const [queueTone, setQueueTone] = useState<QueueTone>(DEFAULT_SITE_SETTINGS.queueTone);
+  const [queueHy, setQueueHy] = useState(DEFAULT_SITE_SETTINGS.queueHy);
+  const [queueEn, setQueueEn] = useState(DEFAULT_SITE_SETTINGS.queueEn);
+  const [queueRu, setQueueRu] = useState(DEFAULT_SITE_SETTINGS.queueRu);
+  const [promoCode, setPromoCode] = useState(DEFAULT_SITE_SETTINGS.promoCode);
+  const [promoPercent, setPromoPercent] = useState(DEFAULT_SITE_SETTINGS.promoPercent);
 
   // Forms
   const [orderCode, setOrderCode] = useState('RA-101');
@@ -156,13 +170,15 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const loadAll = async () => {
     if (!adminOk) return;
     try {
-      const [oSnap, aSnap, bSnap, rSnap, sSnap, pSnap] = await Promise.all([
+      const [oSnap, aSnap, bSnap, rSnap, sSnap, pSnap, subSnap, qDoc] = await Promise.all([
         getDocs(query(collection(db, 'orders'), limit(50))),
         getDocs(query(collection(db, 'artworks'), orderBy('createdAt', 'desc'), limit(50))),
         getDocs(query(collection(db, 'bookings'), orderBy('monthKey', 'asc'), limit(24))),
         getDocs(query(collection(db, 'reviews'), orderBy('createdAt', 'desc'), limit(50))),
         getDocs(query(collection(db, 'shopItems'), orderBy('createdAt', 'desc'), limit(50))),
         getDocs(query(collection(db, 'pressItems'), orderBy('year', 'desc'), limit(50))),
+        getDocs(query(collection(db, 'subscribers'), orderBy('createdAt', 'desc'), limit(100))),
+        getDoc(doc(db, 'siteSettings', 'queue')),
       ]);
       setOrders(oSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
       setArtworks(aSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
@@ -170,6 +186,16 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       setReviews(rSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
       setShopItems(sSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
       setPressItems(pSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      setSubscribers(subSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      if (qDoc.exists()) {
+        const qd = qDoc.data();
+        if (qd.queueTone) setQueueTone(qd.queueTone);
+        if (typeof qd.queueHy === 'string') setQueueHy(qd.queueHy);
+        if (typeof qd.queueEn === 'string') setQueueEn(qd.queueEn);
+        if (typeof qd.queueRu === 'string') setQueueRu(qd.queueRu);
+        if (typeof qd.promoCode === 'string') setPromoCode(qd.promoCode);
+        if (typeof qd.promoPercent === 'number') setPromoPercent(qd.promoPercent);
+      }
     } catch (err) {
       try {
         handleFirestoreError(err, OperationType.LIST, 'admin-load');
@@ -182,6 +208,19 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   useEffect(() => {
     if (open && adminOk) loadAll();
   }, [open, adminOk]);
+
+  useEffect(() => {
+    if (!open) return;
+    document.body.classList.add('no-scroll');
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.classList.remove('no-scroll');
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [open, onClose]);
 
   if (!open) return null;
 
@@ -389,18 +428,21 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={t.title}
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#040811]/85 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-4xl max-h-[90vh] flex flex-col rounded-2xl border border-[#d9a13b]/45 bg-[#0d172a] shadow-2xl overflow-hidden"
+        className="w-full max-w-4xl max-h-[90dvh] flex flex-col rounded-2xl border border-[#d9a13b]/45 bg-[#0d172a] shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-5 py-4 border-b border-[#6fa3e6]/20 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <ShieldCheck className="w-5 h-5 text-[#ecc474]" />
-            <h2 className="text-base font-semibold text-[#f4f2ed]">{t.title}</h2>
+        <div className="shrink-0 px-4 sm:px-5 py-3.5 border-b border-[#6fa3e6]/20 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <ShieldCheck className="w-5 h-5 text-[#ecc474] shrink-0" />
+            <h2 className="text-sm sm:text-base font-semibold text-[#f4f2ed] truncate">{t.title}</h2>
           </div>
           <div className="flex items-center gap-2">
             {user && (
@@ -431,28 +473,33 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               <p className="text-sm text-[#a6b0c3] max-w-md mx-auto">{t.signInPrompt}</p>
               <button
                 type="button"
-                onClick={() => signInWithPopup(auth, googleProvider).catch(() => {})}
+                onClick={() => signInWithPopup(auth, googleProvider).catch(() => flash(t.err))}
                 className="inline-flex items-center h-11 px-6 rounded-lg bg-[#d9a13b] text-[#070b14] text-sm font-semibold hover:bg-[#ecc474]"
               >
                 {t.signInBtn}
               </button>
+              {notice && (
+                <p className="text-xs px-3 py-2 rounded-lg border border-[#d9a13b]/40 bg-[#d9a13b]/15 text-[#ecc474] max-w-sm mx-auto">
+                  {notice}
+                </p>
+              )}
             </div>
           ) : !adminOk ? (
             <div className="py-12 text-center space-y-3">
               <p className="text-sm text-red-300">{t.unauthorized}</p>
-              <p className="text-xs text-[#a6b0c3]">{user.email}</p>
+              <p className="text-xs text-[#a6b0c3] break-all">{user.email}</p>
             </div>
           ) : (
             <>
               {/* Tabs */}
-              <div className="flex flex-wrap gap-1.5 border-b border-[#6fa3e6]/16 pb-3">
-                {(['orders', 'artworks', 'bookings', 'reviews', 'shop', 'press'] as Tab[]).map(
+              <div className="flex items-center gap-1.5 overflow-x-auto border-b border-[#6fa3e6]/16 pb-3 -mx-1 px-1">
+                {(['orders', 'artworks', 'bookings', 'reviews', 'shop', 'press', 'settings'] as Tab[]).map(
                   (key) => (
                     <button
                       key={key}
                       type="button"
                       onClick={() => setTab(key)}
-                      className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                      className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                         tab === key
                           ? 'bg-[#d9a13b] text-[#070b14]'
                           : 'bg-[#080f1e] text-[#a6b0c3] hover:text-[#f4f2ed]'
@@ -490,10 +537,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   <div className="divide-y divide-[#6fa3e6]/14 border-y border-[#6fa3e6]/14">
                     {orders.map((o) => (
                       <div key={o.id} className="py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
-                        <div>
+                        <div className="min-w-0 flex-1 break-words">
                           <span className="font-semibold text-[#ecc474]">{o.code}</span> · <span className="text-[#f4f2ed]">{o.title}</span>
                         </div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 shrink-0">
                           <select
                             value={o.status}
                             onChange={(e) => handleUpdateOrderStatus(o.id, e.target.value)}
@@ -648,6 +695,107 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         <button type="button" onClick={() => handleDelete('pressItems', p.id)} className="p-1.5 text-red-300"><Trash2 className="w-4 h-4" /></button>
                       </div>
                     ))}
+                  </div>
+                </div>
+              )}
+
+              {/* SETTINGS & SUBSCRIBERS TAB */}
+              {tab === 'settings' && (
+                <div className="space-y-6">
+                  <form
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      try {
+                        await setDoc(doc(db, 'siteSettings', 'queue'), {
+                          queueTone,
+                          queueHy: queueHy.trim().slice(0, 120),
+                          queueEn: queueEn.trim().slice(0, 120),
+                          queueRu: queueRu.trim().slice(0, 120),
+                          promoCode: promoCode.trim().toUpperCase().slice(0, 24),
+                          promoPercent: Math.max(0, Math.min(40, Number(promoPercent) || 0)),
+                          updatedAt: serverTimestamp(),
+                        });
+                        flash(t.saved);
+                        onDataChanged();
+                      } catch {
+                        flash(t.err);
+                      }
+                    }}
+                    className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+                  >
+                    <select
+                      value={queueTone}
+                      onChange={(e) => setQueueTone(e.target.value as QueueTone)}
+                      className="h-9 px-2.5 rounded-lg bg-[#080f1e] border border-[#6fa3e6]/25 text-xs text-[#f4f2ed]"
+                    >
+                      <option value="open">open (green)</option>
+                      <option value="limited">limited (gold)</option>
+                      <option value="full">full (red)</option>
+                    </select>
+                    <div className="flex items-center gap-2">
+                      <input
+                        value={promoCode}
+                        onChange={(e) => setPromoCode(e.target.value)}
+                        placeholder="ATAYAN10"
+                        className="flex-1 h-9 px-3 rounded-lg bg-[#080f1e] border border-[#6fa3e6]/25 text-xs uppercase text-[#f4f2ed]"
+                      />
+                      <input
+                        type="number"
+                        min={0}
+                        max={40}
+                        value={promoPercent}
+                        onChange={(e) => setPromoPercent(Number(e.target.value))}
+                        className="w-20 h-9 px-2.5 rounded-lg bg-[#080f1e] border border-[#6fa3e6]/25 text-xs text-[#f4f2ed] tabular-nums"
+                      />
+                      <span className="text-xs text-[#a6b0c3]">%</span>
+                    </div>
+                    <input
+                      value={queueHy}
+                      onChange={(e) => setQueueHy(e.target.value)}
+                      placeholder="Queue badge (HY)"
+                      className="sm:col-span-2 h-9 px-3 rounded-lg bg-[#080f1e] border border-[#6fa3e6]/25 text-xs text-[#f4f2ed]"
+                    />
+                    <input
+                      value={queueEn}
+                      onChange={(e) => setQueueEn(e.target.value)}
+                      placeholder="Queue badge (EN)"
+                      className="h-9 px-3 rounded-lg bg-[#080f1e] border border-[#6fa3e6]/25 text-xs text-[#f4f2ed]"
+                    />
+                    <input
+                      value={queueRu}
+                      onChange={(e) => setQueueRu(e.target.value)}
+                      placeholder="Queue badge (RU)"
+                      className="h-9 px-3 rounded-lg bg-[#080f1e] border border-[#6fa3e6]/25 text-xs text-[#f4f2ed]"
+                    />
+                    <button
+                      type="submit"
+                      className="sm:col-span-2 h-9 rounded-lg bg-[#d9a13b] text-[#fff8eb] text-xs font-semibold"
+                    >
+                      {t.saved.replace('։', '').replace('.', '')} / Save
+                    </button>
+                  </form>
+
+                  <div className="space-y-2">
+                    <h4 className="text-xs font-semibold text-[#ecc474]">
+                      Subscribers ({subscribers.length})
+                    </h4>
+                    <div className="divide-y divide-[#6fa3e6]/14 border-y border-[#6fa3e6]/14 max-h-56 overflow-y-auto">
+                      {subscribers.map((sub) => (
+                        <div key={sub.id} className="py-2 flex items-center justify-between gap-2 text-xs">
+                          <span className="text-[#f4f2ed] min-w-0 flex-1 break-all">
+                            <span className="text-[#7fb0f0] uppercase mr-2">[{sub.channel}]</span>
+                            {sub.contact}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleDelete('subscribers', sub.id)}
+                            className="p-1.5 text-red-300 shrink-0"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </div>
               )}
