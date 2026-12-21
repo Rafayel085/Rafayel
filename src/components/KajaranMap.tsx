@@ -51,20 +51,18 @@ const VIEW_BEARING = -18;
 const STYLE_3D = 'https://tiles.openfreemap.org/styles/liberty';
 const STYLE_DARK_FALLBACK: maplibregl.StyleSpecification = {
   version: 8,
-  sources: {
-    dark: {
-      type: 'raster',
-      tiles: [
-        'https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-        'https://b.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-      ],
-      tileSize: 256,
-      maxzoom: 19,
-      attribution: '© OpenStreetMap © CARTO',
+  sources: {},
+  layers: [
+    {
+      id: 'background',
+      type: 'background',
+      paint: {
+        'background-color': '#11151c',
+      },
     },
-  },
-  layers: [{ id: 'dark', type: 'raster', source: 'dark' }],
+  ],
 };
+
 
 const STYLE_SAT: maplibregl.StyleSpecification = {
   version: 8,
