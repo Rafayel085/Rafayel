@@ -49,21 +49,23 @@ interface KajaranMapProps {
 const VIEW_PITCH = 56;
 const VIEW_BEARING = -18;
 const STYLE_3D = 'https://tiles.openfreemap.org/styles/liberty';
-const STYLE_FALLBACK_STREET: maplibregl.StyleSpecification = {
+const STYLE_DARK_FALLBACK: maplibregl.StyleSpecification = {
   version: 8,
   sources: {
-    street: {
+    dark: {
       type: 'raster',
       tiles: [
-        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+        'https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+        'https://b.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
       ],
       tileSize: 256,
       maxzoom: 19,
-      attribution: 'Tiles © Esri',
+      attribution: '© OpenStreetMap © CARTO',
     },
   },
-  layers: [{ id: 'street', type: 'raster', source: 'street' }],
+  layers: [{ id: 'dark', type: 'raster', source: 'dark' }],
 };
+
 const STYLE_SAT: maplibregl.StyleSpecification = {
   version: 8,
   sources: {
