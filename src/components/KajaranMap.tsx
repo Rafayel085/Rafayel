@@ -1,11 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-if (typeof window !== 'undefined' && !(maplibregl as { workerUrl?: string }).workerUrl) {
-  const workerCode = `importScripts("https://unpkg.com/maplibre-gl@6.23.0/dist/maplibre-gl-csp-worker.js");`;
-  const blob = new Blob([workerCode], { type: 'application/javascript' });
-  (maplibregl as unknown as { workerUrl: string }).workerUrl = URL.createObjectURL(blob);
-}
+
 
 
 
