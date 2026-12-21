@@ -565,14 +565,14 @@ ensure3DBuildings
     if (!map) return;
     if (prevWasSat !== nextIsSat) {
       map.setStyle(
-        nextIsSat ? STYLE_SAT : usingFallbackRef.current ? STYLE_FALLBACK_STREET : STYLE_3D
+        nextIsSat ? STYLE_SAT : usingFallbackRef.current ? STYLE_DARK_FALLBACK : STYLE_3D
       );
     }
   };
 
   const toggle3D = () => {
     const map = mapRef.current;
-    const next = !is3D;
+   const next = !is3D;
     setIs3D(next);
     if (map) {
       map.easeTo({ pitch: next ? VIEW_PITCH : 0, bearing: next ? VIEW_BEARING : 0, duration: 700 });
@@ -606,7 +606,8 @@ ensure3DBuildings
         if (usingFallbackRef.current || baseModeRef.current === 'sat') return;
         usingFallbackRef.current = true;
         try {
-          map.setStyle(STYLE_FALLBACK_STREET);
+          map.setStyle(STYLE_DARK_FALLBACK);
+
         } catch {
           setMapError(true);
         }
