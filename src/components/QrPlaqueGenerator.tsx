@@ -51,8 +51,8 @@ export const QrPlaqueGenerator: React.FC<{ lang: Lang }> = ({ lang }) => {
 
   const resolved = (() => {
     const base = typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname}` : 'https://atayanart.com/';
-    if (target === 'home') return { url: base, title: 'RAFAYEL ATAYAN', subtitle: 'Muralist · Kajaran' };
-    if (target === 'contact') return { url: `${base}#contact`, title: 'COMMISSION ART', subtitle: 'Rafayel Atayan · Kajaran' };
+    if (target === 'home') return { url: base, title: 'RAFAYEL ATAYAN', subtitle: 'atayanart.com · Armenia' };
+    if (target === 'contact') return { url: `${base}#contact`, title: 'COMMISSION ART', subtitle: 'Rafayel Atayan · Worldwide' };
     const work = WORKS.find((w) => `work-${w.id}` === target);
     if (work) {
       return {
@@ -61,7 +61,7 @@ export const QrPlaqueGenerator: React.FC<{ lang: Lang }> = ({ lang }) => {
         subtitle: work[lang].streetLabel,
       };
     }
-    return { url: base, title: 'RAFAYEL ATAYAN', subtitle: 'Muralist · Kajaran' };
+    return { url: base, title: 'RAFAYEL ATAYAN', subtitle: 'atayanart.com · Armenia' };
   })();
 
   useEffect(() => {

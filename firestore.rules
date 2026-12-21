@@ -20,10 +20,7 @@ service cloud.firestore {
     }
 
     function isAdmin() {
-      return isVerified() && (
-        request.auth.token.email == 'rafayelatayan2@gmail.com' ||
-        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
-      );
+      return isVerified() && request.auth.token.email == 'rafayelatayan2@gmail.com';
     }
 
     function incoming() {
@@ -133,13 +130,14 @@ service cloud.firestore {
     }
 
     function isValidSiteSettings(data) {
-      return data.keys().hasOnly(['queueTone', 'queueHy', 'queueEn', 'queueRu', 'promoCode', 'promoPercent', 'updatedAt'])
+      return data.keys().hasOnly(['queueTone', 'queueHy', 'queueEn', 'queueRu', 'promoCode', 'promoPercent', 'privateMode', 'updatedAt'])
         && data.queueTone in ['open', 'limited', 'full']
         && isOptionalString(data, 'queueHy', 120)
         && isOptionalString(data, 'queueEn', 120)
         && isOptionalString(data, 'queueRu', 120)
         && isOptionalString(data, 'promoCode', 24)
         && (!('promoPercent' in data) || (data.promoPercent is number && data.promoPercent >= 0 && data.promoPercent <= 40))
+        && (!('privateMode' in data) || data.privateMode is bool)
         && data.updatedAt is timestamp;
     }
 

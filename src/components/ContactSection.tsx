@@ -99,9 +99,15 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
   const st = ORDER_STATUS_TEXT[lang];
   const quickTags = QUICK_TAGS[lang];
 
-  const [name, setName] = useState('');
-  const [contact, setContact] = useState('');
-  const [city, setCity] = useState('');
+  const [name, setName] = useState(() => {
+    try { return localStorage.getItem('ra_draft_name') || ''; } catch { return ''; }
+  });
+  const [contact, setContact] = useState(() => {
+    try { return localStorage.getItem('ra_draft_contact') || ''; } catch { return ''; }
+  });
+  const [city, setCity] = useState(() => {
+    try { return localStorage.getItem('ra_draft_city') || ''; } catch { return ''; }
+  });
   const [promoCode, setPromoCode] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState<{ kind: 'idle' | 'ok' | 'warn' | 'err'; text: string }>({
@@ -109,6 +115,16 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
     text: '',
   });
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  React.useEffect(() => {
+    try {
+      localStorage.setItem('ra_draft_name', name);
+      localStorage.setItem('ra_draft_contact', contact);
+      localStorage.setItem('ra_draft_city', city);
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [name, contact, city]);
 
   const [sponsorOpen, setSponsorOpen] = useState(false);
   const [spOrg, setSpOrg] = useState('');
@@ -592,6 +608,20 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
             <Mail className="w-3.5 h-3.5" />
             {t.emailBtn}
           </a>
+          <button
+            type="button"
+            onClick={() => handleCopy('email', CONTACT.email)}
+            className="inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-lg border border-white/[0.12] text-sm font-medium text-[#ecc474] hover:border-[#d9a13b]/50 transition-colors"
+          >
+            {copiedKey === 'email' ? <Check className="w-3.5 h-3.5 text-[#34d399]" /> : <Copy className="w-3.5 h-3.5" />}
+            {copiedKey === 'email'
+              ? t.copied
+              : lang === 'hy'
+              ? 'Պատճենել էլ․ փոստը'
+              : lang === 'ru'
+              ? 'Копировать email'
+              : 'Copy Email'}
+          </button>
           <button
             type="button"
             onClick={() => handleCopy('site', `${window.location.origin}${window.location.pathname}`)}

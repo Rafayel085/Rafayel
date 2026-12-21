@@ -18,7 +18,7 @@ export default defineConfig(() => {
           name: 'Rafayel Atayan — Muralist & Portrait Artist',
           short_name: 'AtayanArt',
           description:
-            'Official portfolio of Armenian muralist and portrait artist Rafayel Atayan in Kajaran.',
+            'Official portfolio of Armenian muralist and portrait artist Rafayel Atayan.',
           theme_color: '#070b14',
           background_color: '#070b14',
           display: 'standalone',
@@ -49,7 +49,7 @@ export default defineConfig(() => {
           skipWaiting: true,
           clientsClaim: true,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,webp,woff,woff2}'],
-          maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+          maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
           runtimeCaching: [
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,

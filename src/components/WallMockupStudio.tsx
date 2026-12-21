@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Download, ImagePlus, RotateCcw, Send, Share2, Upload } from 'lucide-react';
+import { Download, ImagePlus, Maximize2, Minimize2, RotateCcw, Send, Share2, Upload } from 'lucide-react';
 import { Lang, WORKS } from '../data/portfolioData';
 import { BrandMark } from './BrandMark';
 
 interface WallMockupStudioProps {
   lang: Lang;
+  externalWork?: { id: number; nonce: number } | null;
   onAttachMockup: (dataUrl: string, note: string) => void;
 }
 
@@ -170,7 +171,11 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-export const WallMockupStudio: React.FC<WallMockupStudioProps> = ({ lang, onAttachMockup }) => {
+export const WallMockupStudio: React.FC<WallMockupStudioProps> = ({
+  lang,
+  externalWork,
+  onAttachMockup,
+}) => {
   const t = MOCKUP_UI[lang];
   const stageRef = useRef<HTMLDivElement>(null);
   const wallInputRef = useRef<HTMLInputElement>(null);
@@ -193,6 +198,39 @@ export const WallMockupStudio: React.FC<WallMockupStudioProps> = ({ lang, onAtta
   const [lighting, setLighting] = useState<'day' | 'sunset' | 'night'>('day');
   const [dragging, setDragging] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  useEffect(() => {
+    if (!externalWork) return;
+    if (WORKS.some((w) => w.id === externalWork.id)) {
+      setSelectedWorkId(externalWork.id);
+      if (customArtUrl) {
+        URL.revokeObjectURL(customArtUrl);
+        setCustomArtUrl(null);
+      }
+      setArtLoadFailed(false);
+    }
+  }, [externalWork]);
+
+  useEffect(() => {
+    const onFs = () => setIsFullscreen(document.fullscreenElement === stageRef.current);
+    document.addEventListener('fullscreenchange', onFs);
+    return () => document.removeEventListener('fullscreenchange', onFs);
+  }, []);
+
+  const toggleFullscreen = async () => {
+    const el = stageRef.current;
+    if (!el) return;
+    try {
+      if (document.fullscreenElement === el) {
+        await document.exitFullscreen();
+      } else if (el.requestFullscreen) {
+        await el.requestFullscreen();
+      }
+    } catch {
+      // ignore if fullscreen unavailable
+    }
+  };
 
   const activeWork = WORKS.find((w) => w.id === selectedWorkId) || WORKS[0];
   const effectiveArtSrc = customArtUrl || activeWork.img;
@@ -499,6 +537,15 @@ export const WallMockupStudio: React.FC<WallMockupStudioProps> = ({ lang, onAtta
                 }}
               />
             )}
+            <button
+              type="button"
+              onClick={toggleFullscreen}
+              aria-label={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
+              title={lang === 'hy' ? (isFullscreen ? 'Փակել լիաէկրանը' : 'Լիաէկրան') : lang === 'ru' ? (isFullscreen ? 'Выйти' : 'На весь экран') : isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
+              className="arch-keep-light absolute bottom-3 right-3 z-30 inline-flex items-center justify-center w-9 h-9 rounded-lg bg-[#08101f]/85 border border-[#6fa3e6]/30 text-[#ecc474] hover:border-[#d9a13b] backdrop-blur-sm transition-colors"
+            >
+              {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+            </button>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#a6b0c3]">

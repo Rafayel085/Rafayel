@@ -1,13 +1,26 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  Check,
   ChevronLeft,
   ChevronRight,
+  Download,
+  Frame,
+  Heart,
+  Link2,
   MapPin,
+  MessageSquare,
   Minus,
+  Pause,
+  Play,
   Plus,
   RotateCcw,
+  Search,
   Send,
   Share2,
+  Sparkles,
+  Square,
+  ThumbsUp,
+  Volume2,
   X,
 } from 'lucide-react';
 import { Lang, PIN_COORDS, UI_TEXT, WorkItem } from '../data/portfolioData';
@@ -16,6 +29,19 @@ import { ArtworkImage } from './ArtworkImage';
 interface LightboxModalProps {
   work: WorkItem | null;
   lang: Lang;
+  isFavorite?: boolean;
+  likeCount?: number;
+  isLiked?: boolean;
+  relatedWorks?: WorkItem[];
+  slideshowActive?: boolean;
+  onToggleSlideshow?: () => void;
+  onSelectWork?: (work: WorkItem) => void;
+  onOrderSameSize?: (work: WorkItem) => void;
+  onToggleFavorite?: (workId: number) => void;
+  onToggleLike?: (workId: number) => void;
+  onPreviewOnWall?: (workId: number) => void;
+  onPreviewInFrame?: (imgSrc: string) => void;
+  onWatchVideo?: () => void;
   onClose: () => void;
   onPrev: () => void;
   onNext: () => void;
@@ -35,6 +61,13 @@ const ZOOM_LABELS = {
     story: 'Story 9:16',
     storyBusy: 'Ստեղծվում է…',
     orderStyle: 'Պատվիրել այս ոճով',
+    copyLink: 'Պատճենել հղումը',
+    linkCopied: 'Պատճենված է',
+    tryWall: 'Փորձել իմ պատին',
+    tryFrame: 'Փորձել շրջանակով',
+    watchVideo: 'Դիտել տեսանյութը',
+    favSave: 'Ընտրյալներ',
+    favSaved: 'Պահպանված',
   },
   en: {
     zoomIn: 'Zoom in',
@@ -43,6 +76,13 @@ const ZOOM_LABELS = {
     story: 'Story 9:16',
     storyBusy: 'Creating…',
     orderStyle: 'Order in This Style',
+    copyLink: 'Copy Link',
+    linkCopied: 'Copied',
+    tryWall: 'Try on My Wall',
+    tryFrame: 'Preview in Frame',
+    watchVideo: 'Watch Video',
+    favSave: 'Save',
+    favSaved: 'Saved',
   },
   ru: {
     zoomIn: 'Приблизить',
@@ -51,6 +91,13 @@ const ZOOM_LABELS = {
     story: 'Story 9:16',
     storyBusy: 'Создание…',
     orderStyle: 'Заказать в этом стиле',
+    copyLink: 'Скопировать ссылку',
+    linkCopied: 'Скопировано',
+    tryWall: 'На мою стену',
+    tryFrame: 'В раме',
+    watchVideo: 'Смотреть видео',
+    favSave: 'В избранное',
+    favSaved: 'Сохранено',
   },
 } as const;
 
@@ -74,6 +121,19 @@ function getMidpoint(a: Point, b: Point): Point {
 export const LightboxModal: React.FC<LightboxModalProps> = ({
   work,
   lang,
+  isFavorite = false,
+  likeCount = 0,
+  isLiked = false,
+  relatedWorks = [],
+  slideshowActive = false,
+  onToggleSlideshow,
+  onSelectWork,
+  onOrderSameSize,
+  onToggleFavorite,
+  onToggleLike,
+  onPreviewOnWall,
+  onPreviewInFrame,
+  onWatchVideo,
   onClose,
   onPrev,
   onNext,
@@ -90,6 +150,84 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
   const [translate, setTranslate] = useState<Point>({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const [storyBusy, setStoryBusy] = useState(false);
+  const [wmBusy, setWmBusy] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
+  const [commentsOpen, setCommentsOpen] = useState(false);
+  const [commentAuthor, setCommentAuthor] = useState('');
+  const [commentText, setCommentText] = useState('');
+  const [comments, setComments] = useState<Array<{ id: string; author: string; text: string; date: string }>>([]);
+  const [loupeOn, setLoupeOn] = useState(false);
+  const [loupePos, setLoupePos] = useState<{ x: number; y: number; px: number; py: number } | null>(null);
+
+  useEffect(() => {
+    if (!work) {
+      setComments([]);
+      return;
+    }
+    try {
+      const saved = JSON.parse(localStorage.getItem(`ra_work_comments_${work.id}`) || '[]');
+      setComments(Array.isArray(saved) ? saved : []);
+    } catch {
+      setComments([]);
+    }
+    setCommentsOpen(false);
+  }, [work?.id]);
+
+  const handleAddComment = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!work || !commentText.trim()) return;
+    const entry = {
+      id: `${Date.now()}`,
+      author: commentAuthor.trim().slice(0, 40) || (lang === 'hy' ? 'Հյուր' : lang === 'ru' ? 'Гость' : 'Guest'),
+      text: commentText.trim().slice(0, 320),
+      date: new Date().toISOString().slice(0, 10),
+    };
+    const next = [entry, ...comments].slice(0, 20);
+    setComments(next);
+    setCommentText('');
+    try {
+      localStorage.setItem(`ra_work_comments_${work.id}`, JSON.stringify(next));
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  const stopAudioGuide = useCallback(() => {
+    try {
+      window.speechSynthesis?.cancel();
+    } catch {
+      // ignore if speechSynthesis unavailable
+    }
+    setSpeaking(false);
+  }, []);
+
+  useEffect(() => {
+    stopAudioGuide();
+    return () => stopAudioGuide();
+  }, [work?.id, stopAudioGuide]);
+
+  const toggleAudioGuide = () => {
+    if (!work || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    if (speaking) {
+      stopAudioGuide();
+      return;
+    }
+    const d = work[lang];
+    const narration = `${d.title}. ${d.metaLeft}. ${d.story.join(' ')}`;
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(narration);
+      utter.lang = lang === 'hy' ? 'hy-AM' : lang === 'ru' ? 'ru-RU' : 'en-US';
+      utter.rate = 0.96;
+      utter.onend = () => setSpeaking(false);
+      utter.onerror = () => setSpeaking(false);
+      setSpeaking(true);
+      window.speechSynthesis.speak(utter);
+    } catch {
+      setSpeaking(false);
+    }
+  };
 
   const scaleRef = useRef(scale);
   const translateRef = useRef(translate);
@@ -350,7 +488,7 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
       ctx.textAlign = 'center';
       ctx.fillStyle = '#84b4f2';
       ctx.font = '600 22px "Plus Jakarta Sans", "Noto Sans Armenian", sans-serif';
-      ctx.fillText('KAJARAN · ARMENIA', w / 2, 172);
+      ctx.fillText('ARMENIA · WORLDWIDE', w / 2, 172);
       ctx.fillStyle = '#f6e0a9';
       ctx.font = '700 54px "Cinzel Decorative", "Cinzel", Georgia, serif';
       ctx.fillText('RAFAYEL ATAYAN', w / 2, 248);
@@ -432,6 +570,54 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
     }
   };
 
+  const handleDownloadWatermarked = async () => {
+    if (!work || wmBusy) return;
+    setWmBusy(true);
+    try {
+      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const el = new Image();
+        el.crossOrigin = 'anonymous';
+        el.onload = () => resolve(el);
+        el.onerror = () => reject(new Error('load_error'));
+        el.src = work.img;
+      });
+      const canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth || 1200;
+      canvas.height = img.naturalHeight || 900;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+      // Subtle diagonal watermark across center + corner signature
+      const fontSize = Math.max(20, Math.round(canvas.width * 0.032));
+      ctx.save();
+      ctx.globalAlpha = 0.24;
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `700 ${fontSize}px "Plus Jakarta Sans", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.translate(canvas.width / 2, canvas.height / 2);
+      ctx.rotate(-0.35);
+      ctx.fillText('© RAFAYEL ATAYAN · atayanart.com', 0, 0);
+      ctx.restore();
+
+      ctx.fillStyle = 'rgba(0,0,0,0.52)';
+      ctx.fillRect(0, canvas.height - fontSize * 1.9, canvas.width, fontSize * 1.9);
+      ctx.fillStyle = '#ecc474';
+      ctx.font = `600 ${Math.round(fontSize * 0.72)}px "Plus Jakarta Sans", sans-serif`;
+      ctx.textAlign = 'right';
+      ctx.fillText('atayanart.com · © Rafayel Atayan', canvas.width - 24, canvas.height - fontSize * 0.65);
+
+      const link = document.createElement('a');
+      link.href = canvas.toDataURL('image/jpeg', 0.92);
+      link.download = `rafayel-atayan-${work.id}-preview.jpg`;
+      link.click();
+    } catch {
+      // image couldn't be exported
+    } finally {
+      setWmBusy(false);
+    }
+  };
+
   if (!work) return null;
   const t = UI_TEXT[lang];
   const zt = ZOOM_LABELS[lang];
@@ -452,16 +638,121 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
         className="relative w-full max-w-4xl max-h-[92dvh] flex flex-col overflow-hidden rounded-2xl border border-[#6fa3e6]/25 bg-[#0d172a] shadow-2xl"
       >
         {/* Pinned modal top bar so Close button never scrolls out of reach */}
-        <div className="shrink-0 flex items-center justify-between gap-3 px-4 py-2.5 border-b border-[#6fa3e6]/16 bg-[#0d172a]">
+        <div className="shrink-0 flex items-center justify-between gap-2 px-4 py-2.5 border-b border-[#6fa3e6]/16 bg-[#0d172a]">
           <p className="text-xs font-medium text-[#ecc474] truncate">{d.title}</p>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="w-8 h-8 shrink-0 rounded-full border border-[#6fa3e6]/25 text-[#f4f2ed] flex items-center justify-center hover:border-[#d9a13b] hover:text-[#ecc474] transition-colors"
-          >
-            <X className="w-4 h-4" />
-          </button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {onToggleSlideshow && (
+              <button
+                type="button"
+                onClick={onToggleSlideshow}
+                title={slideshowActive ? 'Pause slideshow' : 'Start slideshow'}
+                className={`inline-flex items-center gap-1 h-8 px-2.5 rounded-full border text-xs font-medium transition-colors ${
+                  slideshowActive
+                    ? 'border-[#d9a13b] bg-[#d9a13b]/20 text-[#ecc474]'
+                    : 'border-[#6fa3e6]/25 text-[#d6dce8] hover:border-[#d9a13b]/60'
+                }`}
+              >
+                {slideshowActive ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
+                <span className="hidden sm:inline">
+                  {lang === 'hy' ? (slideshowActive ? 'Դադար' : 'Սլայդշոու') : slideshowActive ? 'Pause' : 'Slideshow'}
+                </span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                setLoupeOn((v) => !v);
+                setLoupePos(null);
+              }}
+              aria-pressed={loupeOn}
+              title={lang === 'hy' ? '400% լուպա' : '400% Loupe'}
+              className={`hidden sm:inline-flex items-center gap-1 h-8 px-2.5 rounded-full border text-xs font-medium transition-colors ${
+                loupeOn
+                  ? 'border-[#d9a13b] bg-[#d9a13b]/20 text-[#ecc474]'
+                  : 'border-[#6fa3e6]/25 text-[#7fb0f0] hover:border-[#d9a13b]/60'
+              }`}
+            >
+              <Search className="w-3 h-3" />
+              <span>400%</span>
+            </button>
+            <button
+              type="button"
+              onClick={toggleAudioGuide}
+              aria-label={speaking ? 'Stop audio story' : 'Play audio story'}
+              aria-pressed={speaking}
+              title={
+                lang === 'hy'
+                  ? speaking
+                    ? 'Կանգնեցնել պատմությունը'
+                    : 'Լսել աուդիո պատմությունը'
+                  : lang === 'ru'
+                  ? speaking
+                    ? 'Остановить аудио'
+                    : 'Слушать историю'
+                  : speaking
+                  ? 'Stop audio guide'
+                  : 'Listen to story'
+              }
+              className={`inline-flex items-center gap-1 h-8 px-2.5 rounded-full border text-xs font-medium transition-colors ${
+                speaking
+                  ? 'border-[#d9a13b] bg-[#142749]/95 text-[#ecc474]'
+                  : 'border-[#6fa3e6]/25 text-[#7fb0f0] hover:border-[#d9a13b]/60 hover:text-[#ecc474]'
+              }`}
+            >
+              {speaking ? <Square className="w-3 h-3 fill-current" /> : <Volume2 className="w-3.5 h-3.5" />}
+              <span className="hidden sm:inline">
+                {lang === 'hy'
+                  ? speaking
+                    ? 'Կանգ'
+                    : 'Աուդիո'
+                  : lang === 'ru'
+                  ? speaking
+                    ? 'Стоп'
+                    : 'Аудио'
+                  : speaking
+                  ? 'Stop'
+                  : 'Audio'}
+              </span>
+            </button>
+            {onToggleLike && (
+              <button
+                type="button"
+                onClick={() => onToggleLike(work.id)}
+                aria-pressed={isLiked}
+                className={`inline-flex items-center gap-1 h-8 px-2.5 rounded-full border text-xs font-medium transition-colors ${
+                  isLiked
+                    ? 'border-[#d9a13b] bg-[#d9a13b]/20 text-[#ecc474]'
+                    : 'border-[#6fa3e6]/25 text-[#d6dce8] hover:border-[#d9a13b]/60'
+                }`}
+              >
+                <ThumbsUp className="w-3.5 h-3.5" />
+                <span className="tabular-nums">{likeCount}</span>
+              </button>
+            )}
+            {onToggleFavorite && (
+              <button
+                type="button"
+                onClick={() => onToggleFavorite(work.id)}
+                aria-label={isFavorite ? zt.favSaved : zt.favSave}
+                aria-pressed={isFavorite}
+                className={`inline-flex items-center justify-center w-8 h-8 rounded-full border transition-colors ${
+                  isFavorite
+                    ? 'border-rose-400/70 bg-rose-500/20 text-rose-300'
+                    : 'border-[#6fa3e6]/25 text-[#f4f2ed] hover:border-rose-400/60 hover:text-rose-300'
+                }`}
+              >
+                <Heart className={`w-3.5 h-3.5 ${isFavorite ? 'fill-current' : ''}`} />
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close"
+              className="w-8 h-8 shrink-0 rounded-full border border-[#6fa3e6]/25 text-[#f4f2ed] flex items-center justify-center hover:border-[#d9a13b] hover:text-[#ecc474] transition-colors"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         <div className="overflow-y-auto flex-1 min-h-0">
@@ -469,11 +760,25 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
           <div
             ref={stageRef}
             onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
+            onPointerMove={(e) => {
+              handlePointerMove(e);
+              if (loupeOn && stageRef.current) {
+                const rect = stageRef.current.getBoundingClientRect();
+                const x = clamp(e.clientX - rect.left, 0, rect.width);
+                const y = clamp(e.clientY - rect.top, 0, rect.height);
+                setLoupePos({
+                  x,
+                  y,
+                  px: (x / rect.width) * 100,
+                  py: (y / rect.height) * 100,
+                });
+              }
+            }}
+            onPointerLeave={() => setLoupePos(null)}
             onPointerUp={handlePointerUpOrCancel}
             onPointerCancel={handlePointerUpOrCancel}
             className={`relative aspect-[16/10] w-full bg-[#09090b] overflow-hidden select-none touch-none arch-keep-light ${
-              isZoomed ? (isDragging ? 'cursor-grabbing' : 'cursor-grab') : 'cursor-zoom-in'
+              loupeOn ? 'cursor-crosshair' : isZoomed ? (isDragging ? 'cursor-grabbing' : 'cursor-grab') : 'cursor-zoom-in'
             }`}
           >
             <div
@@ -493,6 +798,21 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
                 variant={work.category === 'drawing' ? 'drawing' : 'mural'}
               />
             </div>
+
+            {loupeOn && loupePos && (
+              <div
+                aria-hidden="true"
+                className="hidden sm:block pointer-events-none absolute w-40 h-40 rounded-full border-2 border-[#ecc474] shadow-[0_10px_30px_rgba(0,0,0,0.75)] z-30"
+                style={{
+                  left: Math.max(8, Math.min((stageRef.current?.clientWidth || 600) - 168, loupePos.x - 80)),
+                  top: Math.max(8, Math.min((stageRef.current?.clientHeight || 400) - 168, loupePos.y - 80)),
+                  backgroundImage: `url("${work.img}")`,
+                  backgroundRepeat: 'no-repeat',
+                  backgroundSize: '400% 400%',
+                  backgroundPosition: `${loupePos.px}% ${loupePos.py}%`,
+                }}
+              />
+            )}
 
             {/* Minimal Zoom Controls */}
             <div className="absolute bottom-3 right-3 z-20 inline-flex items-center gap-0.5 p-1 rounded-lg bg-[#0b0b0d]/85 backdrop-blur-sm border border-white/[0.14]">
@@ -578,22 +898,126 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
                 <button
                   type="button"
                   onClick={() => onShowOnMap(work.id)}
-                  className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-[#d9a13b] text-[#070b14] text-xs font-semibold hover:bg-[#ecc474] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#d9a13b] text-[#070b14] text-xs font-semibold hover:bg-[#ecc474] transition-colors whitespace-nowrap"
                 >
                   <MapPin className="w-3.5 h-3.5" />
                   {t.lbMap}
                 </button>
               )}
 
+              {work.category === 'mural' && onPreviewOnWall && (
+                <button
+                  type="button"
+                  onClick={() => onPreviewOnWall(work.id)}
+                  className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[#6fa3e6]/40 bg-[#080f1e] text-xs font-medium text-[#7fb0f0] hover:border-[#d9a13b]/65 hover:text-[#ecc474] transition-colors whitespace-nowrap"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  {zt.tryWall}
+                </button>
+              )}
+
+              {work.category === 'drawing' && onPreviewInFrame && (
+                <button
+                  type="button"
+                  onClick={() => onPreviewInFrame(work.img)}
+                  className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[#6fa3e6]/40 bg-[#080f1e] text-xs font-medium text-[#7fb0f0] hover:border-[#d9a13b]/65 hover:text-[#ecc474] transition-colors whitespace-nowrap"
+                >
+                  <Frame className="w-3.5 h-3.5" />
+                  {zt.tryFrame}
+                </button>
+              )}
+
+              {work.id === 2 && onWatchVideo && (
+                <button
+                  type="button"
+                  onClick={onWatchVideo}
+                  className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[#ecc474]/55 bg-[#080f1e] text-xs font-medium text-[#ecc474] hover:border-[#ecc474] transition-colors whitespace-nowrap"
+                >
+                  <Play className="w-3.5 h-3.5" />
+                  {zt.watchVideo}
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => {
+                  const url = `${window.location.origin}${window.location.pathname}#work-${work.id}`;
+                  navigator.clipboard?.writeText(url).catch(() => {});
+                  setLinkCopied(true);
+                  setTimeout(() => setLinkCopied(false), 1800);
+                }}
+                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[#6fa3e6]/30 bg-[#080f1e] text-xs font-medium text-[#d6dce8] hover:border-[#d9a13b]/60 transition-colors whitespace-nowrap"
+              >
+                {linkCopied ? <Check className="w-3.5 h-3.5 text-[#34d399]" /> : <Link2 className="w-3.5 h-3.5 text-[#7fb0f0]" />}
+                {linkCopied ? zt.linkCopied : zt.copyLink}
+              </button>
+
               <button
                 type="button"
                 disabled={storyBusy}
                 onClick={handleDownloadStory}
-                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-[#6fa3e6]/40 bg-[#080f1e] text-xs font-medium text-[#f4f2ed] hover:border-[#d9a13b]/65 disabled:opacity-55 transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[#6fa3e6]/40 bg-[#080f1e] text-xs font-medium text-[#f4f2ed] hover:border-[#d9a13b]/65 disabled:opacity-55 transition-colors whitespace-nowrap"
               >
                 <Share2 className="w-3.5 h-3.5 text-[#ecc474]" />
                 {storyBusy ? zt.storyBusy : zt.story}
               </button>
+
+              <button
+                type="button"
+                disabled={wmBusy}
+                onClick={handleDownloadWatermarked}
+                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[#6fa3e6]/30 bg-[#080f1e] text-xs font-medium text-[#d6dce8] hover:border-[#d9a13b]/60 disabled:opacity-55 transition-colors whitespace-nowrap"
+              >
+                <Download className="w-3.5 h-3.5 text-[#7fb0f0]" />
+                {lang === 'hy' ? 'Ջրանիշով' : lang === 'ru' ? 'С водяным знаком' : 'Watermarked'}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setCommentsOpen((v) => !v)}
+                className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border text-xs font-medium transition-colors whitespace-nowrap ${
+                  commentsOpen
+                    ? 'border-[#d9a13b] bg-[#d9a13b]/15 text-[#ecc474]'
+                    : 'border-[#6fa3e6]/30 bg-[#080f1e] text-[#d6dce8] hover:border-[#d9a13b]/60'
+                }`}
+              >
+                <MessageSquare className="w-3.5 h-3.5 text-[#ecc474]" />
+                <span>{lang === 'hy' ? 'Մեկնաբան.' : lang === 'ru' ? 'Отзывы' : 'Comments'} ({comments.length})</span>
+              </button>
+
+              <a
+                href={`https://t.me/share/url?url=${encodeURIComponent(
+                  `${window.location.origin}/work/${work.en.shortLabel.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
+                )}&text=${encodeURIComponent(`${d.title} — Rafayel Atayan`)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 h-9 px-3 rounded-lg border border-[#6fa3e6]/30 bg-[#080f1e] text-xs font-medium text-[#7fb0f0] hover:border-[#d9a13b]/60 whitespace-nowrap"
+              >
+                <Send className="w-3.5 h-3.5" />
+                Telegram
+              </a>
+
+              <a
+                href={`https://api.whatsapp.com/send?text=${encodeURIComponent(
+                  `${d.title} — ${window.location.origin}/#work-${work.id}`
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 h-9 px-3 rounded-lg border border-emerald-400/35 bg-[#080f1e] text-xs font-medium text-emerald-300 hover:border-emerald-300 whitespace-nowrap"
+              >
+                <Share2 className="w-3.5 h-3.5" />
+                WhatsApp
+              </a>
+
+              {onOrderSameSize && (
+                <button
+                  type="button"
+                  onClick={() => onOrderSameSize(work)}
+                  className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[#ecc474]/40 bg-[#080f1e] text-xs font-medium text-[#ecc474] hover:border-[#ecc474] whitespace-nowrap"
+                >
+                  {lang === 'hy' ? 'Նույն չափսով' : lang === 'ru' ? 'Такой же размер' : 'Same Size'}
+                </button>
+              )}
 
               <button
                 type="button"
@@ -614,6 +1038,84 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
               <ChevronRight className="w-3.5 h-3.5" />
             </button>
           </div>
+
+          {commentsOpen && (
+            <div className="pt-4 mt-3 border-t border-[#6fa3e6]/16 space-y-3">
+              <form onSubmit={handleAddComment} className="flex flex-col sm:flex-row gap-2">
+                <input
+                  value={commentAuthor}
+                  onChange={(e) => setCommentAuthor(e.target.value)}
+                  placeholder={lang === 'hy' ? 'Անուն (ոչ պարտադիր)' : lang === 'ru' ? 'Имя (необяз.)' : 'Name (optional)'}
+                  className="sm:w-40 h-9 px-3 rounded-lg bg-[#080f1e] border border-[#6fa3e6]/25 text-xs text-[#f4f2ed]"
+                />
+                <input
+                  value={commentText}
+                  onChange={(e) => setCommentText(e.target.value)}
+                  placeholder={lang === 'hy' ? 'Գրեք կարճ մեկնաբանություն․․․' : lang === 'ru' ? 'Короткий комментарий…' : 'Leave a note about this work…'}
+                  className="flex-1 h-9 px-3 rounded-lg bg-[#080f1e] border border-[#6fa3e6]/25 text-xs text-[#f4f2ed]"
+                  required
+                />
+                <button
+                  type="submit"
+                  className="h-9 px-4 rounded-lg bg-[#d9a13b] text-[#070b14] text-xs font-semibold whitespace-nowrap"
+                >
+                  {lang === 'hy' ? 'Ավելացնել' : lang === 'ru' ? 'Добавить' : 'Post'}
+                </button>
+              </form>
+              {comments.length === 0 ? (
+                <p className="text-xs text-[#8f9cb5]">
+                  {lang === 'hy'
+                    ? 'Առայժմ մեկնաբանություններ չկան։ Պահվում է այս սարքում։'
+                    : lang === 'ru'
+                    ? 'Пока нет комментариев. Сохраняется локально на устройстве.'
+                    : 'No comments yet. Saved locally in your browser.'}
+                </p>
+              ) : (
+                <div className="space-y-2 max-h-40 overflow-y-auto">
+                  {comments.map((c) => (
+                    <div key={c.id} className="rounded-lg border border-[#6fa3e6]/16 bg-[#080f1e]/80 px-3 py-2 text-xs">
+                      <div className="flex items-center justify-between gap-2 text-[#ecc474] font-medium">
+                        <span>{c.author}</span>
+                        <span className="text-[#8f9cb5] font-normal tabular-nums">{c.date}</span>
+                      </div>
+                      <p className="mt-1 text-[#d6dce8] leading-relaxed">{c.text}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {relatedWorks.length > 0 && onSelectWork && (
+            <div className="pt-5 mt-4 border-t border-[#6fa3e6]/16 space-y-3">
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#ecc474]">
+                {lang === 'hy' ? 'Նման աշխատանքներ' : lang === 'ru' ? 'Похожие работы' : 'Similar Works'}
+              </p>
+              <div className="grid grid-cols-3 gap-2.5">
+                {relatedWorks.slice(0, 3).map((rw) => (
+                  <button
+                    key={rw.id}
+                    type="button"
+                    onClick={() => onSelectWork(rw)}
+                    className="group text-left rounded-xl overflow-hidden border border-[#6fa3e6]/20 bg-[#080f1e] hover:border-[#d9a13b]/65 transition-colors"
+                  >
+                    <div className="aspect-[4/3] w-full overflow-hidden">
+                      <ArtworkImage
+                        src={rw.img}
+                        alt={rw[lang].shortLabel}
+                        label={rw[lang].shortLabel}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        variant={rw.category === 'drawing' ? 'drawing' : 'mural'}
+                      />
+                    </div>
+                    <p className="px-2 py-1.5 text-[11px] font-medium text-[#d6dce8] truncate">
+                      {rw[lang].shortLabel}
+                    </p>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
         </div>
       </div>

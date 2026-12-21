@@ -9,20 +9,21 @@ export interface SiteSettings {
   queueRu: string;
   promoCode: string;
   promoPercent: number;
+  privateMode?: boolean;
 }
 
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   queueTone: 'limited',
-  queueHy: 'Հիմա բաց է 2 տեղ՝ հաջորդ ամսվա համար',
-  queueEn: '2 commission slots open for next month',
-  queueRu: 'Открыто 2 места на следующий месяц',
-  promoCode: 'ATAYAN10',
-  promoPercent: 10,
+  queueHy: 'Պատվերներ և հարցումներ՝ ըստ պայմանավորվածության · Աշխարհով մեկ',
+  queueEn: 'Commissions & inquiries by arrangement · Worldwide',
+  queueRu: 'Заказы и запросы по договорённости · По всему миру',
+  promoCode: '',
+  promoPercent: 0,
+  privateMode: false,
 };
 
 const BUILTIN_PROMOS: Record<string, number> = {
   ATAYAN10: 10,
-  FRIEND15: 15,
 };
 
 export function resolvePromoPercent(rawCode: string, settings?: SiteSettings | null): number {
@@ -53,10 +54,9 @@ export function downloadArtistVCard(): void {
     'FN:Rafayel Atayan',
     'ORG:AtayanArt',
     'TITLE:Muralist & Portrait Artist',
-    `TEL;TYPE=CELL:+${CONTACT.waPhone}`,
     `EMAIL;TYPE=INTERNET:${CONTACT.email}`,
     `URL:${CONTACT.siteUrl}`,
-    `NOTE:Kajaran, Syunik, Armenia | Instagram: @${CONTACT.tgUser} | Telegram: @${CONTACT.tgUser}`,
+    `NOTE:Armenia & Worldwide | Instagram: @${CONTACT.tgUser} | Telegram: @${CONTACT.tgUser}`,
     'END:VCARD',
   ].join('\r\n');
 

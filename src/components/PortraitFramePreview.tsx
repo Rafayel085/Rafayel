@@ -4,6 +4,7 @@ import { Lang } from '../data/portfolioData';
 
 interface PortraitFramePreviewProps {
   lang: Lang;
+  externalPortrait?: { src: string; nonce: number } | null;
   onOrderFramed: (type: string, message: string) => void;
 }
 
@@ -33,7 +34,7 @@ const COPY = {
       wood: 'Փայտե',
       none: 'Առանց շրջանակի',
     },
-    sofaLabel: 'Սենյակի պատի իրական մասշտաբ (բազմոցի վերևում)',
+    sofaLabel: 'Իրական սենյակի պատ՝ իրական բազկաթոռով (A4 / A3 / A2 մասշտաբ)',
     preset: (sz: PaperSize, dims: string, frame: string, mat: boolean) =>
       `Ցանկանում եմ պատվիրել դիմանկար թղթի վրա\nՉափսը՝ ${sz} (${dims})\nՇրջանակի նախընտրություն՝ ${frame}${mat ? ' (պասպարտուով)' : ''}\n`,
   },
@@ -53,7 +54,7 @@ const COPY = {
       wood: 'Warm Wood',
       none: 'Unframed',
     },
-    sofaLabel: 'True-to-scale wall preview above a standard sofa',
+    sofaLabel: 'True-to-scale portrait preview in a real minimalist room',
     preset: (sz: PaperSize, dims: string, frame: string, mat: boolean) =>
       `I would like to order a portrait on paper\nSize: ${sz} (${dims})\nFrame preference: ${frame}${mat ? ' (with mat board)' : ''}\n`,
   },
@@ -73,7 +74,7 @@ const COPY = {
       wood: 'Деревянная',
       none: 'Без рамы',
     },
-    sofaLabel: 'Реальный масштаб на стене над стандартным диваном',
+    sofaLabel: 'Реальный масштаб портрета в живом интерьере с креслом',
     preset: (sz: PaperSize, dims: string, frame: string, mat: boolean) =>
       `Хочу заказать портрет на бумаге\nРазмер: ${sz} (${dims})\nПредпочтение по раме: ${frame}${mat ? ' (с паспарту)' : ''}\n`,
   },
@@ -88,6 +89,7 @@ const FRAME_CLASSES: Record<FrameStyle, string> = {
 
 export const PortraitFramePreview: React.FC<PortraitFramePreviewProps> = ({
   lang,
+  externalPortrait,
   onOrderFramed,
 }) => {
   const t = COPY[lang];
@@ -98,7 +100,18 @@ export const PortraitFramePreview: React.FC<PortraitFramePreviewProps> = ({
   const [withMat, setWithMat] = useState(true);
   const [sketchFilter, setSketchFilter] = useState(true);
   const [customUrl, setCustomUrl] = useState<string | null>(null);
+  const [externalUrl, setExternalUrl] = useState<string | null>(null);
   const [sampleFailed, setSampleFailed] = useState(false);
+
+  useEffect(() => {
+    if (!externalPortrait?.src) return;
+    setExternalUrl(externalPortrait.src);
+    setSampleFailed(false);
+    if (customUrl) {
+      URL.revokeObjectURL(customUrl);
+      setCustomUrl(null);
+    }
+  }, [externalPortrait]);
 
   useEffect(() => {
     return () => {
@@ -110,9 +123,12 @@ export const PortraitFramePreview: React.FC<PortraitFramePreviewProps> = ({
     const f = e.target.files?.[0];
     if (!f) return;
     if (customUrl) URL.revokeObjectURL(customUrl);
+    setExternalUrl(null);
     setCustomUrl(URL.createObjectURL(f));
     e.target.value = '';
   };
+
+  const activePortraitSrc = customUrl || externalUrl;
 
   const spec = SIZE_SPECS[size];
 
@@ -128,37 +144,38 @@ export const PortraitFramePreview: React.FC<PortraitFramePreviewProps> = ({
       <div className="luminous-card rounded-2xl border border-[#6fa3e6]/24 bg-[#0d172a]/90 p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-[1.45fr_0.85fr] gap-6 items-center">
         {/* Realistic Room Wall with Sofa Silhouette for True Scale */}
         <div className="space-y-2.5">
-          <div
-            className="relative w-full aspect-[16/10] rounded-xl overflow-hidden border border-[#6fa3e6]/20 flex flex-col items-center justify-end select-none"
-            style={{
-              background:
-                'radial-gradient(ellipse 75% 65% at 50% 25%, #f4efe6 0%, #e1d9cb 65%, #cbc1af 100%)',
-            }}
-          >
-            {/* Subtle ceiling light cone */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-0 h-2/3"
-              style={{
-                background:
-                  'radial-gradient(ellipse 46% 65% at 50% 0%, rgba(255,250,235,0.65), transparent 72%)',
-              }}
+          <div className="relative w-full aspect-[16/9] rounded-xl overflow-hidden border border-[#6fa3e6]/25 bg-[#c9c3b8] select-none shadow-inner">
+            {/* Photorealistic Gallery Room & Cream Bouclé Armchair */}
+            <img
+              src="/src/assets/images/realistic_gallery_room_armchair_1797844453544.jpg"
+              alt="Realistic gallery room with cream armchair"
+              className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
             />
 
-            {/* Framed Portrait positioned above sofa */}
+            {/* Framed Portrait hung naturally above the armchair on the Venetian plaster wall */}
             <div
-              className={`relative z-10 mb-[28%] transition-all duration-300 ease-out ${FRAME_CLASSES[frame]}`}
+              className={`absolute z-10 left-[49.5%] top-[34%] -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ease-out ${FRAME_CLASSES[frame]}`}
               style={{
-                width: `${spec.widthPct}%`,
+                width: `${Math.round(spec.widthPct * 0.68)}%`,
                 backgroundColor: withMat && frame !== 'none' ? '#faf8f3' : '#f4f1ea',
                 padding: withMat && frame !== 'none' ? '9%' : '0',
+                boxShadow:
+                  frame === 'none'
+                    ? '0 10px 24px -6px rgba(18,16,12,0.42)'
+                    : '0 18px 34px -10px rgba(15,12,8,0.52), 0 4px 10px rgba(0,0,0,0.22)',
               }}
             >
               <div className="aspect-[210/297] w-full overflow-hidden bg-[#eae5db] relative">
-                {customUrl ? (
+                {activePortraitSrc ? (
                   <img
-                    src={customUrl}
+                    src={activePortraitSrc}
                     alt="Framed portrait preview"
+                    onError={() => {
+                      if (!customUrl) {
+                        setExternalUrl(null);
+                        setSampleFailed(true);
+                      }
+                    }}
                     className="w-full h-full object-cover"
                     style={
                       sketchFilter
@@ -180,7 +197,7 @@ export const PortraitFramePreview: React.FC<PortraitFramePreviewProps> = ({
                   />
                 ) : (
                   <div className="w-full h-full flex flex-col items-center justify-center p-2 text-center bg-gradient-to-b from-[#f7f4ee] to-[#dfd8ca]">
-                    <div className="w-10 h-12 rounded-full border-2 border-[#2a2723]/60 mb-1.5" />
+                    <div className="w-9 h-11 rounded-full border-2 border-[#2a2723]/60 mb-1.5" />
                     <span className="text-[9px] font-semibold tracking-widest text-[#2a2723]/75">
                       {size}
                     </span>
@@ -190,26 +207,9 @@ export const PortraitFramePreview: React.FC<PortraitFramePreviewProps> = ({
             </div>
 
             {/* Size tag in wall corner */}
-            <span className="arch-keep-light absolute top-3 left-3 z-20 px-2.5 py-1 rounded-md bg-[#0f1c33]/85 text-[#f4f2ed] text-[11px] font-semibold tabular-nums backdrop-blur-sm">
+            <span className="arch-keep-light absolute top-3 left-3 z-20 px-2.5 py-1 rounded-md bg-[#0f1c33]/82 text-[#f4f2ed] text-[11px] font-semibold tabular-nums backdrop-blur-sm">
               {size} · {spec.label}
             </span>
-
-            {/* Minimal Architectural Sofa Silhouette (Scale Anchor) */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute bottom-0 inset-x-0 flex flex-col items-center"
-            >
-              <div className="w-[74%] flex items-end justify-center gap-1.5">
-                <div className="w-4 h-12 sm:h-16 rounded-t-md bg-[#2a3b57] shadow-lg" />
-                <div className="flex-1 h-16 sm:h-22 rounded-t-xl bg-gradient-to-b from-[#34496b] to-[#21304a] shadow-[0_-4px_18px_rgba(0,0,0,0.18)] relative flex items-end justify-center px-2 pb-1.5 gap-2">
-                  <div className="flex-1 h-6 sm:h-8 rounded-t-lg bg-[#273854] border-t border-white/10" />
-                  <div className="flex-1 h-6 sm:h-8 rounded-t-lg bg-[#273854] border-t border-white/10" />
-                  <div className="flex-1 h-6 sm:h-8 rounded-t-lg bg-[#273854] border-t border-white/10" />
-                </div>
-                <div className="w-4 h-12 sm:h-16 rounded-t-md bg-[#2a3b57] shadow-lg" />
-              </div>
-              <div className="w-full h-3 sm:h-4 bg-[#8a7d6a]" />
-            </div>
           </div>
           <p className="text-xs text-[#a6b0c3]">{t.sofaLabel}</p>
         </div>

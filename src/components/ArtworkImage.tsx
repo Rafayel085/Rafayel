@@ -28,9 +28,11 @@ export const ArtworkImage: React.FC<ArtworkImageProps> = ({
   fallbackSrc,
 }) => {
   const [stage, setStage] = useState<'primary' | 'fallback' | 'placeholder'>('primary');
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     setStage('primary');
+    setLoaded(false);
   }, [src, fallbackSrc]);
 
   if (stage === 'placeholder') {
@@ -67,19 +69,35 @@ export const ArtworkImage: React.FC<ArtworkImageProps> = ({
     );
   }
 
+  const normalizePath = (p?: string) => (p && p.startsWith('images/') ? `/${p}` : p);
+
   return (
-    <img
-      src={stage === 'primary' ? src : fallbackSrc!}
-      alt={alt}
-      referrerPolicy="no-referrer"
-      onError={() => {
-        if (stage === 'primary' && fallbackSrc) {
-          setStage('fallback');
-        } else {
-          setStage('placeholder');
-        }
-      }}
-      className={className}
-    />
+    <div className="relative w-full h-full">
+      {!loaded && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-br from-[#0e1a30] via-[#152746] to-[#0a1324] animate-pulse"
+        />
+      )}
+      <img
+        src={normalizePath(stage === 'primary' ? src : fallbackSrc!)}
+        alt={alt}
+        decoding="async"
+        loading="lazy"
+        referrerPolicy="no-referrer"
+        onLoad={() => setLoaded(true)}
+        onError={() => {
+          if (stage === 'primary' && fallbackSrc) {
+            setStage('fallback');
+            setLoaded(false);
+          } else {
+            setStage('placeholder');
+          }
+        }}
+        className={`${className} transition-all duration-500 ${
+          loaded ? 'opacity-100 blur-0' : 'opacity-0 blur-sm'
+        }`}
+      />
+    </div>
   );
 };

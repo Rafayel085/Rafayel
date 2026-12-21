@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { MapPin, Ruler } from 'lucide-react';
+import { Calculator, MapPin, Ruler } from 'lucide-react';
 import { KAJARAN_SPOTS, Lang, WORKS } from '../data/portfolioData';
 
 interface ScaleAndCoverageProps {
   lang: Lang;
+  onApplySize?: (w: number, h: number) => void;
 }
 
 const COPY = {
@@ -69,7 +70,7 @@ const COPY = {
   },
 } as const;
 
-export const ScaleAndCoverage: React.FC<ScaleAndCoverageProps> = ({ lang }) => {
+export const ScaleAndCoverage: React.FC<ScaleAndCoverageProps> = ({ lang, onApplySize }) => {
   const t = COPY[lang];
   const [wallW, setWallW] = useState(8);
   const [wallH, setWallH] = useState(3.5);
@@ -200,6 +201,21 @@ export const ScaleAndCoverage: React.FC<ScaleAndCoverageProps> = ({ lang }) => {
               />
             </label>
           </div>
+
+          {onApplySize && (
+            <button
+              type="button"
+              onClick={() => onApplySize(wallW, wallH)}
+              className="mt-auto inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg bg-[#d9a13b] text-[#fff8eb] text-xs font-semibold transition-colors"
+            >
+              <Calculator className="w-3.5 h-3.5" />
+              {lang === 'hy'
+                ? 'Հաշվել հենց այս չափսի գինը'
+                : lang === 'ru'
+                ? 'Рассчитать цену этого размера'
+                : 'Calculate Price for This Size'}
+            </button>
+          )}
         </div>
 
         {/* Where My Works Are — Coverage Counter */}

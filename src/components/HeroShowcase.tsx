@@ -47,7 +47,7 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
       ref={stageRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative w-full max-w-[390px] mx-auto lg:ml-auto lg:mr-0 py-4 select-none"
+      className="relative w-full max-w-[260px] sm:max-w-[295px] lg:max-w-[310px] mx-auto lg:mx-0 py-2 select-none"
     >
       {/* Layered lapis-blue & antique gold atmospheric glow behind the sculptural arch */}
       <div
@@ -164,7 +164,7 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
                 <BrandMark className="w-10 h-10" />
               </div>
               <p className="text-[10px] tracking-[0.26em] uppercase text-[#7fb0f0]">
-                KAJARAN · ARMENIA
+                ARMENIA · WORLDWIDE
               </p>
               <h3 className="mt-2 font-decorative text-xl font-bold tracking-wider text-gold-blue brand-glow">
                 RAFAYEL ATAYAN

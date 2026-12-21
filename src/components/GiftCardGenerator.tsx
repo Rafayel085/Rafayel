@@ -28,7 +28,7 @@ const COPY = {
     cardTo: 'ՍՏԱՑՈՂ',
     cardFrom: 'ՆՎԻՐՈՂ',
     cardCode: 'ԿՈԴ',
-    cardFoot: 'Վավեր է անձնական հաստատումից հետո · Քաջարան, Հայաստան · atayanart.com',
+    cardFoot: 'Վավեր է անձնական հաստատումից հետո · Հայաստան և աշխարհով մեկ · atayanart.com',
     preset: (kind: string, size: string, to: string, code: string, from: string) =>
       `Ցանկանում եմ հաստատել և պատվիրել Նվեր-վկայագիր (${code})\nՏեսակը՝ ${kind}\nՉափսը՝ ${size}\nՍտացող՝ ${to || '—'}\nՈւմից՝ ${from || '—'}\n`,
   },
@@ -52,7 +52,7 @@ const COPY = {
     cardTo: 'PRESENTED TO',
     cardFrom: 'FROM',
     cardCode: 'CODE',
-    cardFoot: 'Valid upon confirmation · Kajaran, Armenia · atayanart.com',
+    cardFoot: 'Valid upon confirmation · Armenia & Worldwide · atayanart.com',
     preset: (kind: string, size: string, to: string, code: string, from: string) =>
       `I would like to confirm and order a Gift Certificate (${code})\nType: ${kind}\nSize: ${size}\nTo: ${to || '—'}\nFrom: ${from || '—'}\n`,
   },
@@ -76,7 +76,7 @@ const COPY = {
     cardTo: 'ПОЛУЧАТЕЛЬ',
     cardFrom: 'ОТ КОГО',
     cardCode: 'КОД',
-    cardFoot: 'Действителен после подтверждения · Каджаран, Армения · atayanart.com',
+    cardFoot: 'Действителен после подтверждения · Армения и по всему миру · atayanart.com',
     preset: (kind: string, size: string, to: string, code: string, from: string) =>
       `Хочу подтвердить и заказать подарочный сертификат (${code})\nТип: ${kind}\nРазмер: ${size}\nПолучатель: ${to || '—'}\nОт кого: ${from || '—'}\n`,
   },

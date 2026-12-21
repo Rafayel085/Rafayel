@@ -8,11 +8,11 @@ const COPY = {
     heading: 'Հովանավորչական PDF պորտֆոլիո',
     sub: 'Մուտքագրեք ընկերության կամ համայնքի անունը և մեկ սեղմումով ներբեռնեք պատրաստի, տպելու հարմար 2-էջանոց ներկայացման PDF ֆայլ (հայերեն, անգլերեն կամ ռուսերեն)։',
     orgLbl: 'Կազմակերպության կամ համայնքի անունը',
-    orgPh: 'Օրինակ՝ Քաջարանի քաղաքապետարան / ԶՊՄԿ',
+    orgPh: 'Օրինակ՝ Համայնք / Կազմակերպություն / Հիմնադրամ',
     btn: 'Ներբեռնել PDF պորտֆոլիո',
     generating: 'Պատրաստվում է PDF...',
     page1Title: 'ՀՈՎԱՆԱՎՈՐՉԱԿԱՆ ԱՌԱՋԱՐԿ',
-    page1Sub: 'Հանրային արվեստ և որմնանկարչություն · Քաջարան, Սյունիք',
+    page1Sub: 'Հանրային արվեստ և որմնանկարչություն · Հայաստան և աշխարհով մեկ',
     preparedFor: 'Պատրաստված է՝',
     statsLine: '14 տարեկանից՝ կետագրություն (2023) · 16՝ առաջին որմնանկար (2024) · 17՝ մեծ որմնանկարներ (2026)',
     page2Title: 'ԸՆՏՐՎԱԾ ԱՇԽԱՏԱՆՔՆԵՐ ԵՎ ԿԱՊ',
@@ -21,11 +21,11 @@ const COPY = {
     heading: 'Sponsor PDF Portfolio Deck',
     sub: 'Enter a company or municipality name to download a crisp 2-page presentation PDF ready for sponsorships and municipal proposals.',
     orgLbl: 'Organization or Municipality Name',
-    orgPh: 'e.g., Kajaran Municipality / Partner Foundation',
+    orgPh: 'e.g., Municipality / Company / Foundation',
     btn: 'Download PDF Portfolio',
     generating: 'Generating PDF...',
     page1Title: 'SPONSORSHIP & MURAL DECK',
-    page1Sub: 'Public Art & Monumental Murals · Kajaran, Syunik',
+    page1Sub: 'Public Art & Monumental Murals · Armenia & Worldwide',
     preparedFor: 'Prepared for:',
     statsLine: 'Age 14: Stippling & Graphite (2023) · Age 16: First Mural (2024) · Age 17: Monumental Walls (2026)',
     page2Title: 'SELECTED WORKS & CONTACT',
@@ -34,11 +34,11 @@ const COPY = {
     heading: 'PDF-портфолио для спонсоров',
     sub: 'Укажите название компании или муниципалитета и в один клик скачайте готовый к печати 2-страничный PDF-файл презентации.',
     orgLbl: 'Название компании или организации',
-    orgPh: 'Например, Мэрия Каджарана / Партнёрский фонд',
+    orgPh: 'Например: Муниципалитет / Компания / Фонд',
     btn: 'Скачать PDF-портфолио',
     generating: 'Создаётся PDF...',
     page1Title: 'ПРЕДЛОЖЕНИЕ О ПАРТНЁРСТВЕ',
-    page1Sub: 'Паблик-арт и монументальные муралы · Каджаран, Сюник',
+    page1Sub: 'Паблик-арт и монументальные муралы · Армения и по всему миру',
     preparedFor: 'Подготовлено для:',
     statsLine: '14 лет: графика и пуантилизм (2023) · 16: первый мурал (2024) · 17: крупные росписи (2026)',
     page2Title: 'ИЗБРАННЫЕ РАБОТЫ И КОНТАКТЫ',
@@ -166,11 +166,11 @@ export const SponsorPdfDeck: React.FC<{ lang: Lang }> = ({ lang }) => {
 
       ctx2.fillStyle = '#0f1c33';
       ctx2.font = '700 18px "Plus Jakarta Sans", "Noto Sans Armenian", sans-serif';
-      ctx2.fillText('Rafayel Atayan · Kajaran, Armenia', 72, 920);
+      ctx2.fillText('Rafayel Atayan · Armenia & Worldwide', 72, 920);
       ctx2.fillStyle = '#1e4d9b';
       ctx2.font = '500 15px "Plus Jakarta Sans", "Noto Sans Armenian", sans-serif';
       ctx2.fillText(`Email: ${CONTACT.email}   ·   Telegram: @${CONTACT.tgUser}`, 72, 954);
-      ctx2.fillText(`Instagram: instagram.com/rafayel_atayan   ·   atayanart.com`, 72, 982);
+      ctx2.fillText(`Instagram: instagram.com/${CONTACT.tgUser}   ·   atayanart.com`, 72, 982);
 
       pdf.addImage(c2.toDataURL('image/jpeg', 0.9), 'JPEG', 0, 0, W, H);
       pdf.save('Rafayel-Atayan-Sponsor-Portfolio.pdf');

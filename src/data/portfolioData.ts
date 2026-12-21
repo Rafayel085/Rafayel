@@ -50,6 +50,14 @@ export const CONTACT = {
   siteUrl: 'https://atayanart.com',
 };
 
+export const PAYMENT_DETAILS = {
+  recipientName: 'Rafayel Atayan',
+  idramId: '276385421',
+  paypalId: 'LXPCSFPZCFPHC',
+  ameriaAmd: '1570064816658100',
+  ameriaUsd: '1570048676420301',
+};
+
 export const BIRTH_DATE = {
   year: 2008,
   month: 9,
@@ -434,19 +442,19 @@ export const UI_TEXT = {
     heroTag: 'Նկարիչ · Մուրալիստ · Սթրիթ արտիստ',
     heroTitle: 'Արվեստ, որը վերափոխում է միջավայրն ու շունչ տալիս տարածությանը։',
     heroDesc:
-      'Ես հայ նկարիչ, մուրալիստ և սթրիթ արտիստ եմ։ Ստեղծում եմ որմնանկարներ, դիմանկարներ՝ սև մատիտով և կետային գրաֆիկայով (stippling), Քաջարանում ու Հայաստանում՝ համադրելով մշակութային ժառանգությունը, տեղական ինքնությունը, գույնն ու ժամանակակից վիզուալ մտածողությունը։',
+      'Ստեղծում եմ մեծածավալ որմնանկարներ պատերի վրա և դիմանկարներ՝ սև մատիտով ու կետային գրաֆիկայով (stippling)։ Աշխատում եմ Հայաստանում և բաց եմ միջազգային համագործակցության համար՝ համադրելով հայկական մշակույթը, գույնն ու ժամանակակից գեղարվեստական մոտեցումը։',
     heroBtn1: 'Դիտել աշխատանքները',
     heroBtnCalc: 'Հաշվիչ և գնացուցակ',
-    flipHint: 'Սեղմիր՝ շրջելու',
-    backMeta: '17 տարեկան · Օգոստոս 2026 · Քաջարան',
+    flipHint: 'Սեղմեք՝ շրջելու',
+    backMeta: '17 տարեկան · Օգոստոս 2026',
     backQuote: '«Գարեգին Նժդեհ — իմ անձնական խոնարհումը հայոց պատմությանը, ինքնությանն ու ոգուն։»',
     backBtn: 'Կապ հաստատել',
     stat1Title: 'Ամբողջը՝ միայնակ',
-    stat1: 'Քաջարանի պատերից մինչև սև մատիտով և կետային գրաֆիկայով դիմանկարներ',
+    stat1: 'Լայնամասշտաբ որմնանկարներից մինչև սև մատիտով և կետային գրաֆիկայով դիմանկարներ',
     stat2Title: '2023–2026',
-    stat2: 'Որմնանկարներ, դիմանկարներ և շարունակական վիդեո-ընթացք',
-    stat3Title: 'Քաջարան · Հայաստան',
-    stat3: 'Ցանկացած հարթ պատ՝ մշակութային և տեղական թեմաներով',
+    stat2: 'Որմնանկարներ, դիմանկարներ և շարունակական լուսանկարային ու վիդեո արխիվ',
+    stat3Title: 'Հայաստան · Աշխարհով մեկ',
+    stat3: 'Ցանկացած հարթ պատ՝ մշակութային, դիմանկարային և անհատական թեմաներով',
     worksHeading: 'Ընտրված աշխատանքներ',
     fAll: 'Բոլորը',
     fMural: 'Որմնանկարներ',
@@ -527,11 +535,11 @@ export const UI_TEXT = {
     spOrgPlaceholder: 'Օր․՝ Համայնք / Կազմակերպություն / Հիմնադրամ',
     lblSpTheme: 'Հետաքրքրող թեման',
     lblSpZone: 'Պատի / տարածքի հատվածը',
-    optSpThemeCulture: 'Քաջարանի մշակույթ',
-    optSpThemeMining: 'Հանքարդյունաբերություն',
+    optSpThemeCulture: 'Հայկական մշակույթ և ժառանգություն',
+    optSpThemeMining: 'Տեղական արտադրություն և արդյունաբերություն',
     optSpThemeUrban: 'Քաղաքային միջավայր և բարեկարգում',
-    optSpThemeMunicipal: 'Քաղաքապետարանի էսքիզ / նախագիծ',
-    optSpZoneSidewalk: 'Մայթեզրի պատեր (Քաջարանի կենտրոն)',
+    optSpThemeMunicipal: 'Համայնքային էսքիզ / նախագիծ',
+    optSpZoneSidewalk: 'Հանրային և տեսանելի պատեր',
     optSpZoneGarages: 'Ավտոտնակներ (համաձայնությամբ)',
     optSpZoneBoth: 'Բոլոր հասանելի պատերը',
     zcmcExample: 'Լրացնել օրինակով',
@@ -539,13 +547,13 @@ export const UI_TEXT = {
     copyText: 'Պատճենել տեքստը',
     copied: 'Պատճենվեց',
     sponsorPreviewLabel: 'Նամակի նախադիտում',
-    quickStepHint: 'Ընտրիր ուղղությունը մեկ սեղմումով',
+    quickStepHint: 'Ընտրեք ուղղությունը մեկ սեղմումով',
     lblName: 'Անուն',
     phName: 'Օր․՝ Արամ',
-    lblContact: 'Հեռախոս կամ էլ․ փոստ',
-    phContact: 'name@example.com / +374 ...',
-    lblCity: 'Քաղաք / Տարածք',
-    phCity: 'Քաջարան, Երևան...',
+    lblContact: 'Էլ․ փոստ կամ սոցցանց',
+    phContact: 'name@example.com / @instagram',
+    lblCity: 'Քաղաք / Երկիր',
+    phCity: 'Երևան, Մոսկվա, Փարիզ...',
     lblType: 'Թեմա',
     lblMsg: 'Կարճ նկարագրություն',
     phMsg: 'Գրեք պատի կամ աշխատանքի մասին հակիրճ տեղեկություն...',
@@ -582,19 +590,19 @@ export const UI_TEXT = {
     heroTag: 'Painter · Muralist · Street Artist',
     heroTitle: 'Art that transforms spaces and brings architecture to life.',
     heroDesc:
-      'Armenian painter, muralist, and street artist. I create murals and portraits in black pencil and stippling in Kajaran and across Armenia—blending cultural heritage, local identity, and contemporary visual craft.',
+      'I create large-scale wall murals and hand-drawn portraits in black pencil and stippling. Based in Armenia and open to commissions worldwide—blending cultural heritage, color, and contemporary craft.',
     heroBtn1: 'Explore Works',
     heroBtnCalc: 'Calculator & Pricing',
     flipHint: 'Click to flip',
-    backMeta: 'Age 17 · August 2026 · Kajaran',
+    backMeta: 'Age 17 · August 2026',
     backQuote: '"Garegin Nzhdeh — a personal artistic tribute to Armenian history, identity, and spirit."',
     backBtn: 'Get in Touch',
     stat1Title: 'Solo Execution',
-    stat1: 'Walls across Kajaran plus black pencil & stippling portraits on paper',
+    stat1: 'Monumental exterior murals plus black pencil & stippling portraits on paper',
     stat2Title: '2023–2026',
-    stat2: 'Murals, portraits & start-to-finish filming',
-    stat3Title: 'Kajaran · Armenia',
-    stat3: 'Any flat wall — cultural & local themes',
+    stat2: 'Murals, portraits & start-to-finish documentation',
+    stat3Title: 'Armenia · Worldwide',
+    stat3: 'Interior or exterior flat walls — custom & cultural themes',
     worksHeading: 'Selected Works',
     fAll: 'All Works',
     fMural: 'Murals',
@@ -675,11 +683,11 @@ export const UI_TEXT = {
     spOrgPlaceholder: 'e.g. Municipality / Company / Foundation',
     lblSpTheme: 'Topic of Interest',
     lblSpZone: 'Wall / Area Section',
-    optSpThemeCulture: 'Kajaran Culture',
-    optSpThemeMining: 'Mining Industry',
+    optSpThemeCulture: 'Armenian Culture & Heritage',
+    optSpThemeMining: 'Industry & Craft',
     optSpThemeUrban: 'Urban Environment & Beautification',
-    optSpThemeMunicipal: 'Municipality Design / Project',
-    optSpZoneSidewalk: 'Sidewalk Walls (Kajaran Center)',
+    optSpThemeMunicipal: 'Community Design / Project',
+    optSpZoneSidewalk: 'Public & Visible Walls',
     optSpZoneGarages: 'Garages (With Permission)',
     optSpZoneBoth: 'All Available Walls',
     zcmcExample: 'Fill Example',
@@ -690,10 +698,10 @@ export const UI_TEXT = {
     quickStepHint: 'Select a category to get started',
     lblName: 'Name',
     phName: 'e.g. Aram',
-    lblContact: 'Phone or Email',
-    phContact: 'name@example.com / +374 ...',
-    lblCity: 'City / Location',
-    phCity: 'Kajaran, Yerevan...',
+    lblContact: 'Email or Social Handle',
+    phContact: 'name@example.com / @instagram',
+    lblCity: 'City / Country',
+    phCity: 'Yerevan, Paris, Los Angeles...',
     lblType: 'Topic',
     lblMsg: 'Short Description',
     phMsg: 'Briefly describe the wall, dimensions, or artwork idea...',
@@ -730,19 +738,19 @@ export const UI_TEXT = {
     heroTag: 'Художник · Муралист · Стрит-арт',
     heroTitle: 'Искусство, которое преображает пространство и наполняет его смыслом.',
     heroDesc:
-      'Армянский художник, муралист и стрит-арт мастер. Создаю муралы, портреты чёрным карандашом и в технике точечной графики (stippling) в Каджаране и по всей Армении, соединяя культурное наследие, местную идентичность и современный визуальный подход.',
+      'Создаю масштабные муралы на стенах и портреты чёрным карандашом и в технике точечной графики (stippling). Работаю в Армении и открыт к проектам по всему миру.',
     heroBtn1: 'Смотреть работы',
     heroBtnCalc: 'Калькулятор и цены',
     flipHint: 'Нажми, чтобы перевернуть',
-    backMeta: '17 лет · Август 2026 · Каджаран',
+    backMeta: '17 лет · Август 2026',
     backQuote: '«Гарегин Нжде — мой личный художественный поклон истории и духу Армении.»',
     backBtn: 'Связаться',
     stat1Title: 'Всё — в одиночку',
-    stat1: 'Стены в Каджаране, а также портреты чёрным карандашом и stippling',
+    stat1: 'От масштабных муралов до портретов чёрным карандашом и stippling',
     stat2Title: '2023–2026',
-    stat2: 'Муралы, портреты и съёмка от начала до конца',
-    stat3Title: 'Каджаран · Армения',
-    stat3: 'Любая ровная стена — культурные и местные темы',
+    stat2: 'Муралы, портреты и полная фото- и видеосъёмка',
+    stat3Title: 'Армения · Весь мир',
+    stat3: 'Любая ровная стена — культурные и индивидуальные темы',
     worksHeading: 'Избранные работы',
     fAll: 'Все работы',
     fMural: 'Муралы',
@@ -823,11 +831,11 @@ export const UI_TEXT = {
     spOrgPlaceholder: 'Например: Община / Компания / Фонд',
     lblSpTheme: 'Интересующая тема',
     lblSpZone: 'Участок стены / территории',
-    optSpThemeCulture: 'Культура Каджарана',
-    optSpThemeMining: 'Горнодобывающая отрасль',
+    optSpThemeCulture: 'Армянская культура и наследие',
+    optSpThemeMining: 'Промышленность и ремесло',
     optSpThemeUrban: 'Городская среда и благоустройство',
-    optSpThemeMunicipal: 'Эскиз / проект муниципалитета',
-    optSpZoneSidewalk: 'Стены у тротуаров (центр Каджарана)',
+    optSpThemeMunicipal: 'Эскиз / проект для общины',
+    optSpZoneSidewalk: 'Видимые общественные стены',
     optSpZoneGarages: 'Гаражи (по согласованию)',
     optSpZoneBoth: 'Все доступные стены',
     zcmcExample: 'Заполнить примером',
@@ -838,10 +846,10 @@ export const UI_TEXT = {
     quickStepHint: 'Выберите направление одним нажатием',
     lblName: 'Имя',
     phName: 'Например: Арам',
-    lblContact: 'Телефон или эл. почта',
-    phContact: 'name@example.com / +374 ...',
-    lblCity: 'Город / Локация',
-    phCity: 'Каджаран, Ереван...',
+    lblContact: 'Почта или соцсеть',
+    phContact: 'name@example.com / @instagram',
+    lblCity: 'Город / Страна',
+    phCity: 'Ереван, Москва, Париж...',
     lblType: 'Тема',
     lblMsg: 'Краткое описание',
     phMsg: 'Напишите пару слов о стене, размере или идее...',
@@ -984,7 +992,7 @@ export const PROCESS_DATA = {
       num: '02',
       title: 'Ինքնուրույն կատարում',
       desc: 'Ամբողջ գործընթացը՝ մակերեսի պատրաստումից մինչև վերջնական մանրամասները, իրականացվում է միայնակ։',
-      meta: 'Միայնակ · Քաջարան · Հայաստան',
+      meta: 'Միայնակ · Հայաստան և աշխարհով մեկ',
     },
   ],
   en: [
@@ -998,7 +1006,7 @@ export const PROCESS_DATA = {
       num: '02',
       title: 'Solo Execution',
       desc: 'Carried out independently from surface preparation through final details.',
-      meta: 'Solo · Kajaran · Armenia',
+      meta: 'Solo · Armenia & Worldwide',
     },
   ],
   ru: [
@@ -1012,7 +1020,7 @@ export const PROCESS_DATA = {
       num: '02',
       title: 'Выполнение в одиночку',
       desc: 'Весь процесс — от подготовки стены до финальных деталей — выполняется самостоятельно.',
-      meta: 'В одиночку · Каджаран · Армения',
+      meta: 'В одиночку · Армения и мир',
     },
   ],
 };
@@ -1111,9 +1119,9 @@ export const FAQ_DATA = {
 };
 
 export const SPONSOR_EXAMPLE_NAME: Record<Lang, string> = {
-  hy: '«Քաջարանի համայնքապետարան»',
-  en: 'Kajaran Municipality',
-  ru: 'Администрация города Каджаран',
+  hy: '«Համագործակցության հիմնադրամ»',
+  en: 'Partner Foundation',
+  ru: 'Партнёрский фонд',
 };
 
 export function formatAMD(num: number): string {
@@ -1139,7 +1147,7 @@ export function buildSponsorLetter(lang: Lang, org: string, theme: string, zone:
   if (lang === 'en') {
     return `Dear management of ${cleanOrg || '[Organization Name]'},
 
-My name is Rafayel Atayan, a painter and muralist working in Kajaran. Since 2023 (starting at age 14) I have created murals in Kajaran, including a ~400 m² work, 100 m long, on Shahumyan Street. My works and process videos are at atayanart.com.
+My name is Rafayel Atayan, an Armenian painter and muralist working across Armenia and worldwide. Since 2023 (starting at age 14) I have created monumental murals, including a ~400 m² work, 100 m long, on Shahumyan Street in Syunik. My works and process videos are at atayanart.com.
 
 I would like to propose a collaboration on a mural project on the theme "${theme}".
 
@@ -1160,7 +1168,7 @@ ${CONTACT.email}`;
   if (lang === 'ru') {
     return `Уважаемое руководство ${cleanOrg || '[Название организации]'},
 
-Меня зовут Рафаел Атаян, я художник-муралист, работающий в Каджаране. С 2023 года (с 14 лет) я создаю муралы в Каджаране, в том числе работу площадью около 400 м² и длиной 100 м на улице Шаумяна. Мои работы и видео процесса — на atayanart.com.
+Меня зовут Рафаэль Атаян, я армянский художник-муралист, работающий в Армении и по всему миру. С 2023 года (с 14 лет) я создаю монументальные муралы, в том числе работу площадью около 400 м² и длиной 100 м. Мои работы и видео процесса — на atayanart.com.
 
 Предлагаю сотрудничество по проекту мурала на тему «${theme}».
 
@@ -1180,7 +1188,7 @@ ${CONTACT.email}`;
 
   return `Հարգելի՛ ${cleanOrg || '[Կազմակերպության անունը]'}-ի ղեկավարություն,
 
-Իմ անունը Ռաֆայել Աթայան է։ Քաջարանում ստեղծագործող նկարիչ-մուրալիստ եմ։ 2023 թվականից (14 տարեկանից) ստեղծել եմ որմնանկարներ Քաջարանում՝ այդ թվում Շահումյան փողոցում մոտ 400 քմ մակերեսով և 100 մետր երկարությամբ աշխատանք։ Աշխատանքներս և ընթացքի տեսանյութերը՝ atayanart.com։
+Իմ անունը Ռաֆայել Աթայան է։ Հայ նկարիչ-մուրալիստ եմ՝ հասանելի Հայաստանում և ամբողջ աշխարհում։ 2023 թվականից (14 տարեկանից) ստեղծել եմ մեծածավալ որմնանկարներ՝ այդ թվում մոտ 400 քմ մակերեսով և 100 մետր երկարությամբ աշխատանք։ Աշխատանքներս և ընթացքի տեսանյութերը՝ atayanart.com։
 
 Առաջարկում եմ համագործակցություն «${theme}» թեմայով որմնանկարային նախագծի շուրջ։
 

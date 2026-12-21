@@ -755,5 +755,80 @@ html[data-theme="light"] .arch-keep-light button.bg-\[\#d9a13b\].py-1 {
   text-shadow: 0 1px 8px rgba(6, 12, 24, 0.5);
 }
 
+/* 6. Clean Portfolio Print Layout */
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
 
+  .gallery-backdrop,
+  .gallery-grain,
+  .gallery-plinth-lines,
+  header,
+  nav[aria-label="Mobile quick navigation"],
+  #music-toggle-btn,
+  .print\:hidden {
+    display: none !important;
+  }
+
+  section {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    border-color: #d1d5db !important;
+    padding-top: 18px !important;
+    padding-bottom: 18px !important;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: #111827 !important;
+    text-shadow: none !important;
+    -webkit-text-fill-color: #111827 !important;
+  }
+
+  p,
+  span,
+  li {
+    color: #374151 !important;
+  }
+
+  .luminous-card,
+  article {
+    background: #ffffff !important;
+    border: 1px solid #d1d5db !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    break-inside: avoid;
+  }
+}
+
+/* 7. User Display Preferences: Reduced Motion & Gallery Spotlight Mode */
+html[data-motion="reduced"] *,
+html[data-motion="reduced"] *::before,
+html[data-motion="reduced"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-motion="reduced"] .marquee-track {
+  animation: none !important;
+}
+
+html[data-spotlight="true"] .gallery-backdrop {
+  filter: brightness(0.68) contrast(1.08);
+}
+
+html[data-spotlight="true"] article:hover,
+html[data-spotlight="true"] .luminous-card:hover {
+  box-shadow:
+    0 28px 64px -20px rgba(0, 0, 0, 0.92),
+    0 0 38px -12px rgba(217, 161, 59, 0.36),
+    inset 0 1px 0 rgba(255, 238, 192, 0.28);
+}
 

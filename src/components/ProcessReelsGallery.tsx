@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ExternalLink, Play } from 'lucide-react';
 import { CONTACT, Lang } from '../data/portfolioData';
 import { BrandMark } from './BrandMark';
@@ -6,6 +6,7 @@ import { BrandMark } from './BrandMark';
 interface ProcessReelsGalleryProps {
   lang: Lang;
   videoErrorText: string;
+  playVideoSignal?: number;
 }
 
 const REELS_COPY: Record<
@@ -97,9 +98,23 @@ const REELS_COPY: Record<
 export const ProcessReelsGallery: React.FC<ProcessReelsGalleryProps> = ({
   lang,
   videoErrorText,
+  playVideoSignal,
 }) => {
   const copy = REELS_COPY[lang];
   const [videoFailed, setVideoFailed] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    if (!playVideoSignal) return;
+    const vid = videoRef.current;
+    if (!vid) return;
+    setTimeout(() => {
+      vid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      vid.play().catch(() => {
+        // user can click play manually if blocked or file missing
+      });
+    }, 180);
+  }, [playVideoSignal]);
 
   return (
     <div className="mt-10 space-y-6">
@@ -127,11 +142,13 @@ export const ProcessReelsGallery: React.FC<ProcessReelsGalleryProps> = ({
           <div className="relative aspect-[9/13] bg-[#070c16] overflow-hidden">
             {!videoFailed ? (
               <video
-                src="images/mural.mp4"
+                ref={videoRef}
+                id="mural-process-video"
+                src="/images/mural.mp4"
                 controls
                 playsInline
                 preload="metadata"
-                poster="images/2.jpg"
+                poster="/images/2.jpg"
                 onError={() => setVideoFailed(true)}
                 className="w-full h-full object-cover"
               />

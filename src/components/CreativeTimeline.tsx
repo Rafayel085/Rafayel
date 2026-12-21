@@ -22,7 +22,7 @@ const TIMELINE_COPY: Record<
 > = {
   hy: {
     heading: 'Ստեղծագործական ուղին · 2023 → 2026',
-    sub: 'Առաջին կետագրության դիմանկարներից մինչև Քաջարանի լայնամասշտաբ փողոցային որմնանկարները՝ երեք տարվա հետևողական աճ։',
+    sub: 'Առաջին կետագրական դիմանկարներից մինչև լայնամասշտաբ փողոցային որմնանկարներ՝ երեք տարվա հետևողական ստեղծագործական աճ։',
     viewWorks: 'Դիտել այս տարվա աշխատանքները',
     items: [
       {
@@ -68,7 +68,7 @@ const TIMELINE_COPY: Record<
   },
   en: {
     heading: 'Creative Journey · 2023 → 2026',
-    sub: 'Three years of steady growth from delicate stippling portraits at age 14 to monumental outdoor murals across Kajaran.',
+    sub: 'Three years of steady growth from delicate stippling portraits at age 14 to monumental outdoor murals.',
     viewWorks: 'View works from this year',
     items: [
       {
@@ -114,7 +114,7 @@ const TIMELINE_COPY: Record<
   },
   ru: {
     heading: 'Творческий путь · 2023 → 2026',
-    sub: 'Три года последовательного роста: от кропотливой точечной графики в 14 лет до монументальных муралов в Каджаране.',
+    sub: 'Три года последовательного роста: от кропотливой точечной графики в 14 лет до монументальных уличных муралов.',
     viewWorks: 'Смотреть работы этого года',
     items: [
       {

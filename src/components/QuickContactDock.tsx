@@ -53,7 +53,7 @@ export const QuickContactDock: React.FC<QuickContactDockProps> = ({ lang }) => {
   )}`;
 
   return (
-    <div className="fixed right-5 bottom-[4.5rem] z-30 flex flex-col items-end gap-2">
+    <div className="print:hidden fixed right-4 sm:right-5 bottom-[4.75rem] lg:bottom-[4.5rem] z-30 flex flex-col items-end gap-2">
       {open && (
         <div
           role="menu"

@@ -1,5 +1,5 @@
-import React, { useRef, useState } from 'react';
-import { Download, MoveHorizontal } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Download, Maximize2, Minimize2, MoveHorizontal } from 'lucide-react';
 import { Lang } from '../data/portfolioData';
 import { ArtworkImage } from './ArtworkImage';
 
@@ -28,9 +28,9 @@ const SCENES: PresetScene[] = [
     afterSrc: 'images/after.jpg',
     afterFallback: '/src/assets/images/hero_mural_clean_1797767604284.jpg',
     caption: {
-      hy: 'Քաջարանի բացօթյա պատի փոխակերպում՝ մաքուր սվաղից մինչև պաշտպանված որմնանկար։',
-      en: 'Exterior wall transformation in Kajaran from bare plaster to weather-sealed mural.',
-      ru: 'Преображение уличной стены в Каджаране от голой штукатурки до защищённого мурала.',
+      hy: 'Բացօթյա պատի փոխակերպում՝ մաքուր սվաղից մինչև պաշտպանված, պատրաստի որմնանկար։',
+      en: 'Exterior wall transformation from bare plaster to weather-sealed finished mural.',
+      ru: 'Преображение уличной стены от чистой штукатурки до защищённого готового мурала.',
     },
   },
   {
@@ -68,7 +68,29 @@ export const BeforeAfterSlider: React.FC<BeforeAfterSliderProps> = ({
   const [sceneIdx, setSceneIdx] = useState(0);
   const [value, setValue] = useState(50);
   const [exporting, setExporting] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const draggingRef = useRef(false);
+
+  useEffect(() => {
+    const onFs = () => setIsFullscreen(document.fullscreenElement === wrapRef.current);
+    document.addEventListener('fullscreenchange', onFs);
+    return () => document.removeEventListener('fullscreenchange', onFs);
+  }, []);
+
+  const toggleFullscreen = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const el = wrapRef.current;
+    if (!el) return;
+    try {
+      if (document.fullscreenElement === el) {
+        await document.exitFullscreen();
+      } else if (el.requestFullscreen) {
+        await el.requestFullscreen();
+      }
+    } catch {
+      // ignore if fullscreen unavailable
+    }
+  };
 
   const activeScene = SCENES[sceneIdx];
 
@@ -311,6 +333,17 @@ export const BeforeAfterSlider: React.FC<BeforeAfterSliderProps> = ({
         <span className="arch-keep-light pointer-events-none absolute top-4 right-4 text-xs font-medium tracking-wide text-[#ecc474] bg-[#08101f]/85 backdrop-blur-sm px-3 py-1 rounded-md border border-[#d9a13b]/40">
           {afterLabel}
         </span>
+
+        <button
+          type="button"
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={toggleFullscreen}
+          aria-label={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
+          title={lang === 'hy' ? (isFullscreen ? 'Փակել լիաէկրանը' : 'Լիաէկրան') : lang === 'ru' ? (isFullscreen ? 'Выйти' : 'На весь экран') : isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
+          className="arch-keep-light absolute bottom-3 right-3 z-20 inline-flex items-center justify-center w-9 h-9 rounded-lg bg-[#08101f]/85 border border-[#6fa3e6]/30 text-[#ecc474] hover:border-[#d9a13b] backdrop-blur-sm transition-colors"
+        >
+          {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+        </button>
 
         <div
           className="pointer-events-none absolute top-0 bottom-0 w-px bg-gradient-to-b from-[#ecc474] via-[#d9a13b] to-[#6fa3e6] shadow-[0_0_12px_rgba(217,161,59,0.7)]"

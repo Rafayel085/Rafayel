@@ -131,6 +131,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const [queueRu, setQueueRu] = useState(DEFAULT_SITE_SETTINGS.queueRu);
   const [promoCode, setPromoCode] = useState(DEFAULT_SITE_SETTINGS.promoCode);
   const [promoPercent, setPromoPercent] = useState(DEFAULT_SITE_SETTINGS.promoPercent);
+  const [privateMode, setPrivateMode] = useState<boolean>(Boolean(DEFAULT_SITE_SETTINGS.privateMode));
 
   // Forms
   const [orderCode, setOrderCode] = useState('RA-101');
@@ -147,9 +148,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const [artDesc, setArtDesc] = useState('');
   const [artUrl, setArtUrl] = useState('');
 
-  const [bookMonth, setBookMonth] = useState('2027-01');
-  const [bookLabel, setBookLabel] = useState('Հունվար 2027');
-  const [bookStatus, setBookStatus] = useState<'available' | 'limited' | 'booked'>('available');
+  const [bookMonth, setBookMonth] = useState('2026-12');
+  const [bookLabel, setBookLabel] = useState('Դեկտեմբեր 2026');
+  const [bookStatus, setBookStatus] = useState<'available' | 'limited' | 'booked'>('booked');
   const [bookNote, setBookNote] = useState('');
 
   const [shopTitle, setShopTitle] = useState('');
@@ -195,6 +196,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         if (typeof qd.queueRu === 'string') setQueueRu(qd.queueRu);
         if (typeof qd.promoCode === 'string') setPromoCode(qd.promoCode);
         if (typeof qd.promoPercent === 'number') setPromoPercent(qd.promoPercent);
+        if (typeof qd.privateMode === 'boolean') setPrivateMode(qd.privateMode);
       }
     } catch (err) {
       try {
@@ -493,7 +495,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             <>
               {/* Tabs */}
               <div className="flex items-center gap-1.5 overflow-x-auto border-b border-[#6fa3e6]/16 pb-3 -mx-1 px-1">
-                {(['orders', 'artworks', 'bookings', 'reviews', 'shop', 'press', 'settings'] as Tab[]).map(
+                {(['orders', 'artworks', 'bookings', 'reviews', 'press', 'settings'] as Tab[]).map(
                   (key) => (
                     <button
                       key={key}
@@ -571,7 +573,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       </select>
                       <input value={artYear} onChange={(e) => setArtYear(e.target.value)} placeholder="2026" pattern="20[2-3][0-9]" className="h-9 px-3 rounded-lg bg-[#080f1e] border border-[#6fa3e6]/25 text-xs text-[#f4f2ed]" required />
                     </div>
-                    <input value={artLoc} onChange={(e) => setArtLoc(e.target.value)} placeholder="Location (e.g. Kajaran)" className="h-9 px-3 rounded-lg bg-[#080f1e] border border-[#6fa3e6]/25 text-xs text-[#f4f2ed]" />
+                    <input value={artLoc} onChange={(e) => setArtLoc(e.target.value)} placeholder="Location (e.g. Yerevan, Armenia)" className="h-9 px-3 rounded-lg bg-[#080f1e] border border-[#6fa3e6]/25 text-xs text-[#f4f2ed]" />
                     <input value={artSpecs} onChange={(e) => setArtSpecs(e.target.value)} placeholder="Specs (e.g. Acrylic, 4×3m)" className="h-9 px-3 rounded-lg bg-[#080f1e] border border-[#6fa3e6]/25 text-xs text-[#f4f2ed]" />
                     <input value={artUrl} onChange={(e) => setArtUrl(e.target.value)} placeholder="https:// image URL (optional)" className="sm:col-span-2 h-9 px-3 rounded-lg bg-[#080f1e] border border-[#6fa3e6]/25 text-xs text-[#f4f2ed]" />
                     <textarea value={artDesc} onChange={(e) => setArtDesc(e.target.value)} placeholder="Short description" rows={2} className="sm:col-span-2 px-3 py-2 rounded-lg bg-[#080f1e] border border-[#6fa3e6]/25 text-xs text-[#f4f2ed]" />
@@ -713,6 +715,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                           queueRu: queueRu.trim().slice(0, 120),
                           promoCode: promoCode.trim().toUpperCase().slice(0, 24),
                           promoPercent: Math.max(0, Math.min(40, Number(promoPercent) || 0)),
+                          privateMode,
                           updatedAt: serverTimestamp(),
                         });
                         flash(t.saved);
@@ -736,7 +739,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       <input
                         value={promoCode}
                         onChange={(e) => setPromoCode(e.target.value)}
-                        placeholder="ATAYAN10"
+                        placeholder={lang === 'hy' ? 'Կոդ (ոչ պարտադիր)' : lang === 'ru' ? 'Код (необяз.)' : 'Optional promo code'}
                         className="flex-1 h-9 px-3 rounded-lg bg-[#080f1e] border border-[#6fa3e6]/25 text-xs uppercase text-[#f4f2ed]"
                       />
                       <input
@@ -767,6 +770,30 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       placeholder="Queue badge (RU)"
                       className="h-9 px-3 rounded-lg bg-[#080f1e] border border-[#6fa3e6]/25 text-xs text-[#f4f2ed]"
                     />
+                    <label className="sm:col-span-2 flex items-start gap-3 p-3 rounded-xl border border-[#d9a13b]/35 bg-[#080f1e] cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={privateMode}
+                        onChange={(e) => setPrivateMode(e.target.checked)}
+                        className="mt-0.5 accent-[#d9a13b] w-4 h-4 shrink-0"
+                      />
+                      <span className="text-xs leading-relaxed">
+                        <strong className="block text-[#ecc474]">
+                          {lang === 'hy'
+                            ? 'Փակ ռեժիմ (միայն ես տեսնեմ կայքը)'
+                            : lang === 'ru'
+                            ? 'Закрытый режим (только для владельца)'
+                            : 'Private Mode (Owner-Only Viewing)'}
+                        </strong>
+                        <span className="text-[#a6b0c3]">
+                          {lang === 'hy'
+                            ? 'Միացնելու դեպքում կայքը կբացվի միայն rafayelatayan2@gmail.com Google հաշվով մուտք գործելուց հետո։'
+                            : lang === 'ru'
+                            ? 'Если включено, сайт откроется только после входа через rafayelatayan2@gmail.com.'
+                            : 'When enabled, visitors see a lock screen and only rafayelatayan2@gmail.com can enter and edit.'}
+                        </span>
+                      </span>
+                    </label>
                     <button
                       type="submit"
                       className="sm:col-span-2 h-9 rounded-lg bg-[#d9a13b] text-[#fff8eb] text-xs font-semibold"
@@ -796,6 +823,56 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         </div>
                       ))}
                     </div>
+                  </div>
+                  <div className="pt-4 border-t border-[#6fa3e6]/16 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h4 className="text-xs font-semibold text-[#ecc474]">
+                        {lang === 'hy' ? 'Դիտումների հաշվիչ և Backup' : lang === 'ru' ? 'Статистика просмотров и Backup' : 'Artwork Views & JSON Backup'}
+                      </h4>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const payload = {
+                            exportedAt: new Date().toISOString(),
+                            orders,
+                            artworks,
+                            bookings,
+                            reviews,
+                            shopItems,
+                            pressItems,
+                            subscribers,
+                            siteSettings: { queueTone, queueHy, queueEn, queueRu, promoCode, promoPercent },
+                          };
+                          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                          const url = URL.createObjectURL(blob);
+                          const a = document.createElement('a');
+                          a.href = url;
+                          a.download = `atayanart-backup-${new Date().toISOString().slice(0, 10)}.json`;
+                          a.click();
+                          URL.revokeObjectURL(url);
+                        }}
+                        className="h-8 px-3 rounded-lg border border-[#6fa3e6]/30 bg-[#080f1e] text-xs font-medium text-[#7fb0f0] hover:border-[#d9a13b]/60 hover:text-[#ecc474]"
+                      >
+                        {lang === 'hy' ? 'Ներբեռնել JSON Backup' : lang === 'ru' ? 'Скачать JSON Backup' : 'Download JSON Backup'}
+                      </button>
+                    </div>
+                    <p className="text-[11px] text-[#a6b0c3] tabular-nums">
+                      {(() => {
+                        try {
+                          const views = JSON.parse(localStorage.getItem('ra_work_views') || '{}') as Record<string, number>;
+                          const total = Object.values(views).reduce((s, n) => s + (Number(n) || 0), 0);
+                          const top = Object.entries(views).sort((a, b) => Number(b[1]) - Number(a[1])).slice(0, 3);
+                          const topStr = top.length > 0 ? top.map(([id, n]) => `#${id}: ${n}`).join(' · ') : '—';
+                          return lang === 'hy'
+                            ? `Այս բրաուզերում ընդամենը դիտումներ․ ${total} | Ամենաշատը․ ${topStr}`
+                            : lang === 'ru'
+                            ? `Просмотры в этом браузере: ${total} | Топ: ${topStr}`
+                            : `Local browser artwork views: ${total} | Top: ${topStr}`;
+                        } catch {
+                          return '';
+                        }
+                      })()}
+                    </p>
                   </div>
                 </div>
               )}

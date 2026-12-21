@@ -981,8 +981,16 @@ export const KajaranMap: React.FC<KajaranMapProps> = ({
               <p className="text-xs text-[#858179] pt-2 border-t border-white/[0.07]">
                 {previewData.extra}
               </p>
-              <p className="text-xs text-[#76736c] tabular-nums">
-                {previewData.coords[0].toFixed(5)}, {previewData.coords[1].toFixed(5)}
+              <p className="text-xs text-[#76736c] tabular-nums flex flex-wrap items-center justify-between gap-2">
+                <span>
+                  {previewData.coords[0].toFixed(5)}, {previewData.coords[1].toFixed(5)}
+                </span>
+                {gpsCoords && (
+                  <span className="text-[#ecc474] font-medium">
+                    {lang === 'hy' ? 'Հեռավորություն․ ' : lang === 'ru' ? 'Расстояние: ' : 'Distance: '}
+                    {formatDistance(haversineMeters(gpsCoords, previewData.coords), lang)}
+                  </span>
+                )}
               </p>
 
               <div className="mt-auto pt-3 flex flex-col gap-2">
@@ -996,23 +1004,32 @@ export const KajaranMap: React.FC<KajaranMapProps> = ({
                   </button>
                 )}
 
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-3 gap-2">
                   <a
                     href={`https://www.google.com/maps/search/?api=1&query=${previewData.coords[0]},${previewData.coords[1]}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-1.5 h-9 rounded-lg border border-white/[0.12] text-xs font-medium text-[#f3f1ec] hover:border-[#d9a13b]/50 transition-colors whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-1 h-9 rounded-lg border border-white/[0.12] text-[11px] font-medium text-[#f3f1ec] hover:border-[#d9a13b]/50 transition-colors whitespace-nowrap"
                   >
-                    {t.mapGmaps}
+                    Google
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                  <a
+                    href={`https://yandex.com/maps/?pt=${previewData.coords[1]},${previewData.coords[0]}&z=17&l=map`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-1 h-9 rounded-lg border border-white/[0.12] text-[11px] font-medium text-[#f3f1ec] hover:border-[#d9a13b]/50 transition-colors whitespace-nowrap"
+                  >
+                    Yandex
                     <ExternalLink className="w-3 h-3" />
                   </a>
                   <button
                     type="button"
                     onClick={handleCopyPreviewLink}
-                    className="inline-flex items-center justify-center gap-1.5 h-9 rounded-lg border border-white/[0.12] text-xs font-medium text-[#f3f1ec] hover:border-[#d9a13b]/50 transition-colors whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-1 h-9 rounded-lg border border-white/[0.12] text-[11px] font-medium text-[#f3f1ec] hover:border-[#d9a13b]/50 transition-colors whitespace-nowrap"
                   >
                     {copiedLink ? <Check className="w-3 h-3 text-[#d9a13b]" /> : <Copy className="w-3 h-3" />}
-                    {copiedLink ? t.copied : t.mapCopyLink}
+                    {copiedLink ? t.copied : lang === 'hy' ? 'Հղում' : lang === 'ru' ? 'Ссылка' : 'Link'}
                   </button>
                 </div>
 

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   computeEstimate,
   formatAMD,
@@ -9,11 +9,13 @@ import {
 
 import { Currency, formatMoney } from '../lib/currency';
 import { resolvePromoPercent, SiteSettings } from '../lib/promoAndVcard';
+import { emitToast } from './ExperienceEnhancements';
 
 interface CalculatorAndPricingProps {
   lang: Lang;
   currency: Currency;
   siteSettings?: SiteSettings | null;
+  externalDims?: { w: number; h: number; nonce: number } | null;
   onSendPreset: (type: string, text: string) => void;
 }
 
@@ -42,16 +44,51 @@ export const CalculatorAndPricing: React.FC<CalculatorAndPricingProps> = ({
   lang,
   currency,
   siteSettings,
+  externalDims,
   onSendPreset,
 }) => {
   const t = UI_TEXT[lang];
   const prices = PRICING_DATA[lang];
 
-  const [width, setWidth] = useState(12);
-  const [height, setHeight] = useState(3);
-  const [surface, setSurface] = useState('wall');
-  const [detail, setDetail] = useState('medium');
+  const [width, setWidth] = useState(() => {
+    try {
+      const s = JSON.parse(localStorage.getItem('ra_saved_estimate') || 'null');
+      return s?.width ? Number(s.width) : 12;
+    } catch {
+      return 12;
+    }
+  });
+  const [height, setHeight] = useState(() => {
+    try {
+      const s = JSON.parse(localStorage.getItem('ra_saved_estimate') || 'null');
+      return s?.height ? Number(s.height) : 3;
+    } catch {
+      return 3;
+    }
+  });
+  const [surface, setSurface] = useState(() => {
+    try {
+      const s = JSON.parse(localStorage.getItem('ra_saved_estimate') || 'null');
+      return typeof s?.surface === 'string' ? s.surface : 'wall';
+    } catch {
+      return 'wall';
+    }
+  });
+  const [detail, setDetail] = useState(() => {
+    try {
+      const s = JSON.parse(localStorage.getItem('ra_saved_estimate') || 'null');
+      return typeof s?.detail === 'string' ? s.detail : 'medium';
+    } catch {
+      return 'medium';
+    }
+  });
   const [promoInput, setPromoInput] = useState('');
+
+  useEffect(() => {
+    if (!externalDims) return;
+    setWidth(externalDims.w);
+    setHeight(externalDims.h);
+  }, [externalDims]);
 
   const area = useMemo(() => Math.max(0.5, width || 0) * Math.max(0.5, height || 0), [width, height]);
   const estimate = useMemo(() => computeEstimate(area, detail), [area, detail]);
@@ -245,13 +282,38 @@ export const CalculatorAndPricing: React.FC<CalculatorAndPricingProps> = ({
             </label>
 
             <p className="text-xs text-[#a6a29a] leading-relaxed">{summaryNote}</p>
-            <button
-              type="button"
-              onClick={handleTransferEstimate}
-              className="w-full sm:w-auto h-10 px-5 rounded-lg bg-[#d9a13b] text-[#0b0b0d] text-sm font-medium hover:bg-[#e9bf6c] transition-colors"
-            >
-              {t.calcToForm}
-            </button>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={handleTransferEstimate}
+                className="flex-1 sm:flex-none h-10 px-5 rounded-lg bg-[#d9a13b] text-[#0b0b0d] text-sm font-medium hover:bg-[#e9bf6c] transition-colors"
+              >
+                {t.calcToForm}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  try {
+                    localStorage.setItem(
+                      'ra_saved_estimate',
+                      JSON.stringify({ width, height, surface, detail })
+                    );
+                  } catch {
+                    // ignore storage errors
+                  }
+                  emitToast(
+                    lang === 'hy'
+                      ? 'Հաշվարկը պահպանվեց'
+                      : lang === 'ru'
+                      ? 'Расчёт сохранён'
+                      : 'Estimate saved'
+                  );
+                }}
+                className="h-10 px-4 rounded-lg border border-[#6fa3e6]/30 text-xs font-medium text-[#d6dce8] hover:border-[#d9a13b]/65 hover:text-[#ecc474] transition-colors whitespace-nowrap"
+              >
+                {lang === 'hy' ? 'Հիշել իմ հաշվարկը' : lang === 'ru' ? 'Сохранить расчёт' : 'Save Estimate'}
+              </button>
+            </div>
           </div>
         </div>
 
