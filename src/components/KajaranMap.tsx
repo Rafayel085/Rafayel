@@ -334,7 +334,7 @@ export const KajaranMap: React.FC<KajaranMapProps> = ({
     map.fitBounds(bounds, {
       padding: 64,
       maxZoom: 16.2,
-      pitch: is3D ? VIEW_PITCH : 0,
+      is3D: is3D ? VIEW_is3D : 0,
       bearing: VIEW_BEARING,
       duration: 900,
     });
@@ -346,7 +346,9 @@ export const KajaranMap: React.FC<KajaranMapProps> = ({
     map.flyTo({
       center: [coords[1], coords[0]],
       zoom,
-      pitch: is3D ? VIEW_PITCH : 0,
+     pitch: is3D ? VIEW_PITCH : 0,
+
+
       bearing: VIEW_BEARING,
       duration: 900,
     });
