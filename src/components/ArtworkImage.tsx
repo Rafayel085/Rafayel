@@ -83,8 +83,9 @@ export const ArtworkImage: React.FC<ArtworkImageProps> = ({
         src={normalizePath(stage === 'primary' ? src : fallbackSrc!)}
         alt={alt}
         decoding="async"
-        loading="lazy"
-        referrerPolicy="no-referrer"
+        loading="eager"
+      fetchPriority="high"
+referrerPolicy="no-referrer"
         onLoad={() => setLoaded(true)}
         onError={() => {
           if (stage === 'primary' && fallbackSrc) {
@@ -95,7 +96,7 @@ export const ArtworkImage: React.FC<ArtworkImageProps> = ({
           }
         }}
         className={`${className} transition-all duration-500 ${
-          loaded ? 'opacity-100 blur-0' : 'opacity-0 blur-sm'
+         loaded ? 'opacity-100 blur-0' : 'opacity-100'։
         }`}
       />
     </div>
