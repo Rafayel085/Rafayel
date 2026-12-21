@@ -6,7 +6,7 @@ import maplibreglWorker from 'maplibre-gl/dist/maplibre-gl-csp-worker?worker';
 if (typeof window !== 'undefined' && typeof (maplibregl as { setWorkerClass?: (w: unknown) => void }).setWorkerClass === 'function') {
   (maplibregl as { setWorkerClass: (w: unknown) => void }).setWorkerClass(maplibreglWorker);
 }
-cite: 9
+
 
 
 
