@@ -73,12 +73,7 @@ export const ArtworkImage: React.FC<ArtworkImageProps> = ({
 
   return (
     <div className="relative w-full h-full">
-      {!loaded && (
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-br from-[#0e1a30] via-[#152746] to-[#0a1324] animate-pulse"
-        />
-      )}
+     
       <img
         src={normalizePath(stage === 'primary' ? src : fallbackSrc!)}
         alt={alt}
@@ -95,8 +90,9 @@ referrerPolicy="no-referrer"
             setStage('placeholder');
           }
         }}
-        className={`${className} transition-all duration-500 ${
-         loaded ? 'opacity-100 blur-0' : 'opacity-100'
+       className={`${className} opacity-100`}
+
+    
         }`}
       />
     </div>
