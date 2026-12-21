@@ -24,6 +24,7 @@ import { BeforeAfterSlider } from './components/BeforeAfterSlider';
 import { ScaleAndCoverage } from './components/ScaleAndCoverage';
 import { WallMockupStudio } from './components/WallMockupStudio';
 import { KajaranMap } from './components/KajaranMap';
+import { OpenAirMuseum } from './components/OpenAirMuseum';
 import { LightboxModal } from './components/LightboxModal';
 import { ArtworkCompareModal } from './components/ArtworkCompareModal';
 import { CalculatorAndPricing } from './components/CalculatorAndPricing';
@@ -1372,7 +1373,7 @@ export default function App() {
                   >
                     <div
                       className={`relative w-full overflow-hidden bg-[#080f1d] ${
-                        isLead ? 'aspect-[16/10] lg:flex-1 lg:min-h-[340px]' : 'aspect-[4/3]'
+                        isLead ? 'aspect-[4/5] sm:aspect-[16/10] lg:flex-1 lg:min-h-[340px]' : 'aspect-[4/3]'
                       }`}
                     >
                       <ArtworkImage
@@ -1578,6 +1579,8 @@ export default function App() {
           onOpenLightbox={setLightboxWork}
           onSendPreset={handleSendPreset}
         />
+
+        <OpenAirMuseum lang={lang} />
 
         <BeforeAfterSlider
           lang={lang}

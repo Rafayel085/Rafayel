@@ -324,7 +324,7 @@ export const ClientHubSection: React.FC<ClientHubSectionProps> = ({
                         >
                           {m.brand}
                         </div>
-                        <span className="text-[10.5px] text-[#a6b0c3] leading-tight text-center line-clamp-1">
+                        <span className="text-[10.5px] text-[#a6b0c3] leading-tight text-center line-clamp-2">
                           {lang === 'hy' ? m.noteHy : lang === 'ru' ? m.noteRu : m.noteEn}
                         </span>
                       </button>
