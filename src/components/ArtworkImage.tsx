@@ -96,7 +96,7 @@ referrerPolicy="no-referrer"
           }
         }}
         className={`${className} transition-all duration-500 ${
-         loaded ? 'opacity-100 blur-0' : 'opacity-100'։
+         loaded ? 'opacity-100 blur-0' : 'opacity-100'
         }`}
       />
     </div>
