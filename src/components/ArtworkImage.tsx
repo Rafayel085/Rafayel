@@ -92,8 +92,6 @@ referrerPolicy="no-referrer"
         }}
        className={`${className} opacity-100`}
 
-    
-        }`}
       />
     </div>
   );
