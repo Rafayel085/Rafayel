@@ -334,12 +334,67 @@ export const KajaranMap: React.FC<KajaranMapProps> = ({
     map.fitBounds(bounds, {
       padding: 64,
       maxZoom: 16.2,
-      is3D: is3D ? VIEW_is3D : 0,
+      pitch: is3D ? VIEW_PITCH : 0,
       bearing: VIEW_BEARING,
       duration: 900,
     });
-  };
+  }; const BUILDINGS_LAYER_ID = 'kajaran-3d-buildings';
+ 
 
+const ensure3DBuildings = (map: maplibregl.Map, enabled: boolean) => {
+  if (!map.isStyleLoaded()) return;
+
+  if (!enabled) {
+    if (map.getLayer(BUILDINGS_LAYER_ID)) {
+      map.removeLayer(BUILDINGS_LAYER_ID);
+    }
+    return;
+  }
+
+  if (map.getLayer(BUILDINGS_LAYER_ID)) return;
+
+  const style = map.getStyle();
+  const sources = style?.sources ?? {};
+  const vectorSourceEntry = Object.entries(sources).find(
+    ([, src]) => (src as { type?: string }).type === 'vector'
+  );
+
+  if (!vectorSourceEntry) return;
+  const [sourceId] = vectorSourceEntry;
+
+  const labelLayerId = style?.layers?.find(
+    (layer) => layer.type === 'symbol' && (layer.layout as Record<string, unknown>)?.['text-field']
+  )?.id;
+
+  map.addLayer(
+    {
+      id: BUILDINGS_LAYER_ID,
+      source: sourceId,
+      'source-layer': 'building',
+      type: 'fill-extrusion',
+      minzoom: 14,
+      paint: {
+        'fill-extrusion-color': '#2b313c',
+        'fill-extrusion-height': [
+          'coalesce',
+          ['get', 'render_height'],
+          ['get', 'height'],
+          12,
+        ],
+        'fill-extrusion-base': [
+          'coalesce',
+          ['get', 'render_min_height'],
+          ['get', 'min_height'],
+          0,
+        ],
+        'fill-extrusion-opacity': 0.85,
+      },
+    },
+    labelLayerId
+  );
+};
+
+ensure3DBuildings
   const flyToCoords = (coords: [number, number], zoom = 17.5) => {
     const map = mapRef.current;
     if (!map) return;
