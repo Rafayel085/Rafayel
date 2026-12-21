@@ -1,16 +1,18 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import MapLibreWorker from 'maplibre-gl/dist/maplibre-gl-csp-worker?worker';
 
 
 
 
 
 
-if (typeof (maplibregl as { setWorkerClass?: (w: unknown) => void }).setWorkerClass === 'function') {
-  (maplibregl as unknown as { setWorkerClass: (w: unknown) => void }).setWorkerClass(MapLibreWorker);
-}
+
+
+
+
+ 
+
 
 
 import {
