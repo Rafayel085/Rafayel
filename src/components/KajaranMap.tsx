@@ -1,6 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import MapLibreWorker from 'maplibre-gl/dist/maplibre-gl-csp-worker?worker';
+
+
+(maplibregl as unknown as { workerClass: unknown }).workerClass = MapLibreWorker;
+
 import {
   Check,
   Copy,
