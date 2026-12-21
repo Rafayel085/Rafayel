@@ -1,8 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-csp-worker?worker&url';
-(maplibregl as unknown as { workerUrl?: string }).workerUrl = maplibreWorkerUrl;
+import maplibreglWorker from 'maplibre-gl/dist/maplibre-gl-csp-worker?worker';
+
+if (typeof window !== 'undefined') {
+  (maplibregl as unknown as { workerClass?: typeof Worker }).workerClass = maplibreglWorker;
+}
 
 
 
