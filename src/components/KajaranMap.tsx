@@ -1,35 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
-import 'maplibre-gl/dist/maplibre-gl.css';if (typeof window !== 'undefined') {
-  const workerUrl = new URL('maplibre-gl/dist/maplibre-gl-csp-worker.js', import.meta.url).toString();
-  const ml = maplibregl as unknown as { setWorkerUrl?: (url: string) => void };
-  if (typeof ml.setWorkerUrl === 'function') {
-    ml.setWorkerUrl(workerUrl);
-  }
-}
-
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
- 
-
-
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 
 import {
   Check,
@@ -52,6 +24,8 @@ import {
   WORKS,
 } from '../data/portfolioData';
 import { ArtworkImage } from './ArtworkImage';
+
+maplibregl.setWorkerUrl(workerUrl);
 
 interface KajaranMapProps {
   lang: Lang;
