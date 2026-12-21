@@ -4,7 +4,14 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import MapLibreWorker from 'maplibre-gl/dist/maplibre-gl-csp-worker?worker';
 
 
-(maplibregl as unknown as { workerClass: unknown }).workerClass = MapLibreWorker;
+
+
+
+
+if (typeof (maplibregl as { setWorkerClass?: (w: unknown) => void }).setWorkerClass === 'function') {
+  (maplibregl as unknown as { setWorkerClass: (w: unknown) => void }).setWorkerClass(MapLibreWorker);
+}
+
 
 import {
   Check,
